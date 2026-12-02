@@ -28,7 +28,7 @@
           <p>Informe seus dados para continuar.</p>
         </div>
 
-        <form @submit.prevent="fazerLogin">
+        <form @submit.prevent="fazerLogin" autocomplete="off">
           <!-- CAMPO E-MAIL -->
           <div class="campo">
             <svg
@@ -36,7 +36,7 @@
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              stroke-width="1.8"
+              stroke-width="2"
               stroke-linecap="round"
               stroke-linejoin="round"
             >
@@ -48,6 +48,7 @@
               v-model.trim="email"
               type="email"
               placeholder="Insira seu Email"
+              autocomplete="off"
               required
             />
           </div>
@@ -59,7 +60,7 @@
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              stroke-width="1.8"
+              stroke-width="2"
               stroke-linecap="round"
               stroke-linejoin="round"
             >
@@ -71,6 +72,7 @@
               v-model="senha"
               type="password"
               placeholder="Senha"
+              autocomplete="new-password"
               required
             />
           </div>
@@ -90,20 +92,19 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
-// Caso você use Vue Router, descomente as duas linhas abaixo:
-// import { useRouter } from 'vue-router'
-// const router = useRouter()
+import { useRouter } from 'vue-router'
 
-// Importação das imagens (verifique se os nomes dos arquivos batem com os da sua pasta src)
-import imagemFundo from './assets/imagelogin.png'
-import logoTitulo from './logotitulo.png'
+import imagemFundo from '../assets/imagelogin.png'
+import logoTitulo from '../logotitulo.png'
+
+const router = useRouter()
 
 const email = ref('')
 const senha = ref('')
 const mensagem = ref('')
-const tipoMensagem = ref('erro')
+const tipoMensagem = ref<'erro' | 'sucesso'>('erro')
 const carregando = ref(false)
 
 const fazerLogin = async () => {
@@ -118,69 +119,79 @@ const fazerLogin = async () => {
   carregando.value = true
 
   try {
-    // Simulação de requisição de login (substitua pela sua API ou lógica real)
-    await new Promise((resolve) => setTimeout(resolve, 1000))
+    const resposta = await fetch('http://localhost:5006/auth/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        email: email.value,
+        senha: senha.value,
+      }),
+    })
 
-    // Exemplo de validação simples:
-    if (email.value === 'admin@sa.com' && senha.value === '123456') {
+    const texto = await resposta.text()
+    let dados: any = {}
+    try {
+      dados = texto ? JSON.parse(texto) : {}
+    } catch {
+      dados = { message: texto }
+    }
+
+    if (resposta.ok) {
+      const token = dados.token || dados.accessToken
+      if (token) {
+        localStorage.setItem('token', token)
+      }
+      if (dados.usuario || dados.id) {
+        localStorage.setItem('usuario', JSON.stringify(dados.usuario || dados))
+      }
+
       tipoMensagem.value = 'sucesso'
       mensagem.value = 'Login realizado com sucesso! Redirecionando...'
-      // router.push('/dashboard')
+
+      setTimeout(() => {
+        router.push('/cadastro-obras')
+      }, 600)
     } else {
       tipoMensagem.value = 'erro'
-      mensagem.value = 'E-mail ou senha incorretos.'
+      mensagem.value = dados.message || dados.mensagem || 'E-mail ou senha incorretos.'
     }
   } catch (error) {
+    console.error('Erro na requisição:', error)
     tipoMensagem.value = 'erro'
-    mensagem.value = 'Erro ao conectar com o servidor. Tente novamente.'
+    mensagem.value = 'Erro ao conectar com o servidor. Verifique o console (F12).'
   } finally {
     carregando.value = false
   }
 }
 </script>
 
-<style>
-/* Reset global e fontes do protótipo */
+<style scoped>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap');
 
-*,
-*::before,
-*::after {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-html,
-body,
-#app {
-  width: 100%;
-  min-height: 100vh;
+.pagina {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  overflow-y: auto;
   background-color: #050d21;
   font-family: 'Inter', sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-</style>
-
-<style scoped>
-.pagina {
-  display: flex;
-  width: 100%;
-  min-height: 100vh;
-  background-color: #050d21;
 }
 
-/* =========================================
-   LADO ESQUERDO (IMAGEM + LOGO SOBREPOSTO)
-========================================= */
+
 .lado-imagem {
   position: relative;
-  width: 45%;
+  width: 36vw;
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .imagem-fundo {
@@ -195,7 +206,7 @@ body,
 .overlay-imagem {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.25);
+  background: rgba(0, 0, 0, 0.35);
   z-index: 2;
 }
 
@@ -206,74 +217,71 @@ body,
   flex-direction: column;
   align-items: center;
   text-align: center;
-  margin-top: 130px;
+  margin-top: 160px;
   padding: 0 24px;
 }
 
 .logo-titulo {
-  width: clamp(95px, 11vw, 135px);
+  width: 490px;
   height: auto;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .conteudo-logo h2 {
   font-family: 'Playfair Display', Georgia, serif;
   color: #ffffff;
-  font-size: clamp(1.4rem, 2.2vw, 2.1rem);
+  font-size: 62px;
   font-weight: 700;
   letter-spacing: 0.4px;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
 }
 
-/* =========================================
-   LADO DIREITO (FORMULÁRIO DE LOGIN)
-========================================= */
+
 .lado-login {
-  width: 55%;
+  width: 64vw;
   min-height: 100vh;
   background-color: #050d21;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 32px 24px;
+  padding: 40px;
 }
 
 .card-login {
   background-color: #151d30;
   width: 100%;
-  max-width: 460px;
-  padding: 52px 44px;
-  border-radius: 16px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  max-width: 620px;
+  padding: 72px 64px;
+  border-radius: 20px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
 }
 
 .titulo {
-  margin-bottom: 34px;
+  margin-bottom: 46px;
 }
 
 .titulo h1 {
   color: #ffffff;
-  font-size: clamp(1.45rem, 2vw, 1.75rem);
+  font-size: 52px;
   font-weight: 700;
-  margin-bottom: 6px;
+  margin-bottom: 10px;
+  line-height: 1.2;
 }
 
 .titulo p {
   color: #cbd5e1;
-  font-size: 0.9rem;
+  font-size: 23px;
 }
 
-/* =========================================
-   CAMPOS DE INPUT
-========================================= */
+
 .campo {
   display: flex;
   align-items: center;
   background-color: #3b4254;
-  border-radius: 8px;
-  padding: 0 16px;
-  height: 50px;
-  margin-bottom: 20px;
+  border-radius: 10px;
+  padding: 0 22px;
+  height: 66px;
+  margin-bottom: 28px;
   border: 1px solid transparent;
   transition: border-color 0.2s ease;
 }
@@ -283,10 +291,10 @@ body,
 }
 
 .campo .icone {
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   color: #9ca3af;
-  margin-right: 12px;
+  margin-right: 16px;
   flex-shrink: 0;
 }
 
@@ -295,7 +303,8 @@ body,
   border: none;
   outline: none;
   color: #ffffff;
-  font-size: 0.92rem;
+  font-size: 24px !important;
+  font-family: 'Inter', sans-serif !important;
   width: 100%;
 }
 
@@ -303,19 +312,28 @@ body,
   color: #9ca3af;
 }
 
-/* =========================================
-   BOTÃO ENTRAR
-========================================= */
+.campo input:-webkit-autofill,
+.campo input:-webkit-autofill:hover,
+.campo input:-webkit-autofill:focus,
+.campo input:-webkit-autofill:active {
+  -webkit-text-fill-color: #ffffff !important;
+  -webkit-box-shadow: 0 0 0px 1000px #3b4254 inset !important;
+  font-size: 24px !important;
+  font-family: 'Inter', sans-serif !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+
 .botao-entrar {
   width: 100%;
-  height: 50px;
-  margin-top: 14px;
+  height: 66px;
+  margin-top: 22px;
   background-color: #d4b038;
   color: #0f172a;
-  font-size: 1rem;
+  font-size: 40px;
   font-weight: 600;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
   transition: background-color 0.2s ease, transform 0.1s ease, opacity 0.2s ease;
 }
@@ -337,9 +355,9 @@ body,
    MENSAGENS DE ERRO / SUCESSO
 ========================================= */
 .mensagem {
-  margin-top: 16px;
+  margin-top: 20px;
   text-align: center;
-  font-size: 0.88rem;
+  font-size: 18px;
   font-weight: 500;
 }
 
@@ -369,32 +387,31 @@ body,
     margin-top: 0;
   }
 
+  .logo-titulo {
+    width: 120px;
+  }
+
+  .conteudo-logo h2 {
+    font-size: 28px;
+  }
+
   .lado-login {
     width: 100%;
     min-height: auto;
     flex: 1;
     padding: 32px 20px 48px;
   }
-}
-
-@media (max-width: 480px) {
-  .lado-imagem {
-    min-height: 210px;
-    height: 28vh;
-  }
 
   .card-login {
-    padding: 36px 24px;
-    border-radius: 14px;
+    padding: 40px 28px;
   }
 
-  .titulo {
-    margin-bottom: 26px;
+  .titulo h1 {
+    font-size: 30px;
   }
 
-  .campo,
-  .botao-entrar {
-    height: 46px;
+  .titulo p {
+    font-size: 16px;
   }
 }
 </style>
