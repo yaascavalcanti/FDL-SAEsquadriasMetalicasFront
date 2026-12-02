@@ -4,8 +4,6 @@ import CadastroObrasView from '../views/CadastroObrasView.vue'
 import CadastroProdutosView from '../views/CadastroProdutosView.vue'
 import ListaObrasView from '@/views/ListaObrasView.vue'
 import DetalheObraView from '@/views/DetalheObraView.vue'
-import CadastroObrasView from '@/views/CadastroObrasView.vue'
-import CadastroProdutosView from '@/views/CadastroProdutosView.vue'
 import RelatoriosView from '@/views/RelatoriosView.vue'
 import PendenciasView from '@/views/PendenciasView.vue'
 // Caso já tenha criado a tela de login, descomente a linha abaixo:
@@ -15,16 +13,10 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
-      path: '/',
-      name: 'login',
-      component: LoginView,
-      redirect: '/obras', // Se quiser que abra no Login primeiro, troque '/obras' por '/login'
-    },
-    // {
-    //   path: '/login',
-    //   name: 'login',
-    //   component: LoginView,
-    // },
+  path: '/',
+  name: 'login',
+  component: LoginView,
+},
     {
       path: '/obras',
       name: 'lista-obras',
