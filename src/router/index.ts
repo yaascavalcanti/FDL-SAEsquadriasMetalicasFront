@@ -8,6 +8,7 @@ import RelatoriosView from '@/views/RelatoriosView.vue'
 import PendenciasView from '@/views/PendenciasView.vue'
 // Caso já tenha criado a tela de login, descomente a linha abaixo:
 // import LoginView from '@/views/LoginView.vue'
+//Comentário
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
