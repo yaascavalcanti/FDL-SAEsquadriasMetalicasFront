@@ -1,4 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import LoginView from '../views/LoginView.vue'
+import CadastroObrasView from '../views/CadastroObrasView.vue'
+import CadastroProdutosView from '../views/CadastroProdutosView.vue'
 import ListaObrasView from '@/views/ListaObrasView.vue'
 import DetalheObraView from '@/views/DetalheObraView.vue'
 import CadastroObrasView from '@/views/CadastroObrasView.vue'
@@ -13,6 +16,8 @@ const router = createRouter({
   routes: [
     {
       path: '/',
+      name: 'login',
+      component: LoginView,
       redirect: '/obras', // Se quiser que abra no Login primeiro, troque '/obras' por '/login'
     },
     // {
