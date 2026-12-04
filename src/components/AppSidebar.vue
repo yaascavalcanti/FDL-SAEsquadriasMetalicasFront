@@ -20,17 +20,6 @@
       <button
         type="button"
         class="nav-item"
-        :class="{ active: isRotaAtiva('/projetos') }"
-        title="Projetos"
-        @click="irPara('/projetos')"
-      >
-        <Calendar :size="20" class="nav-icon" />
-        <span class="nav-label">Projetos</span>
-      </button>
-
-      <button
-        type="button"
-        class="nav-item"
         :class="{ active: isRotaObras }"
         title="Obras"
         @click="irPara('/obras')"
@@ -90,7 +79,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Home, Calendar, Wrench, ClipboardList, Users, FileText, LogOut } from 'lucide-vue-next'
+import { Home, Wrench, ClipboardList, Users, FileText, LogOut } from 'lucide-vue-next'
 
 const route = useRoute()
 const router = useRouter()
