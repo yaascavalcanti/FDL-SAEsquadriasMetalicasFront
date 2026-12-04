@@ -152,6 +152,7 @@ const fazerLogin = async () => {
 
       setTimeout(() => {
         router.push('/cadastro-obras')
+        router.push('/inicio')
       }, 600)
     } else {
       tipoMensagem.value = 'erro'
@@ -175,11 +176,12 @@ const fazerLogin = async () => {
   inset: 0;
   z-index: 999;
   display: flex;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  min-height: 100vh;
   overflow-y: auto;
   background-color: #050d21;
   font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 
@@ -303,7 +305,7 @@ const fazerLogin = async () => {
   border: none;
   outline: none;
   color: #ffffff;
-  font-size: 24px !important;
+  font-size: 0.92rem !important;
   font-family: 'Inter', sans-serif !important;
   width: 100%;
 }
@@ -318,7 +320,7 @@ const fazerLogin = async () => {
 .campo input:-webkit-autofill:active {
   -webkit-text-fill-color: #ffffff !important;
   -webkit-box-shadow: 0 0 0px 1000px #3b4254 inset !important;
-  font-size: 24px !important;
+  font-size: 0.92rem !important;
   font-family: 'Inter', sans-serif !important;
   transition: background-color 5000s ease-in-out 0s;
 }
@@ -351,9 +353,7 @@ const fazerLogin = async () => {
   cursor: not-allowed;
 }
 
-/* =========================================
-   MENSAGENS DE ERRO / SUCESSO
-========================================= */
+
 .mensagem {
   margin-top: 20px;
   text-align: center;
@@ -369,9 +369,7 @@ const fazerLogin = async () => {
   color: #4ade80;
 }
 
-/* =========================================
-   RESPONSIVIDADE (TABLET E CELULAR)
-========================================= */
+
 @media (max-width: 900px) {
   .pagina {
     flex-direction: column;
