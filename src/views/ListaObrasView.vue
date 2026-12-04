@@ -189,15 +189,18 @@ onMounted(async () => {
       if (Array.isArray(dados)) {
         obras.value = dados
           .filter((item: any) => item.ativo !== false)
-          .map((item: any, idx: number) => ({
-            id: item.id ?? idx + 1,
-            numeroProjeto: item.numeroProjeto ?? `#${String(item.id ?? idx + 1).padStart(4, '0')}`,
-            cliente: item.cliente?.nome ?? item.clienteNome ?? 'Cliente não informado',
-            endereco: item.rua ? `${item.rua}, ${item.numero ?? ''}` : (item.endereco ?? '-'),
-            vendedor: item.vendedor?.nome ?? item.vendedorNome ?? '-',
-            status: item.status ?? 'Andamento',
-            prazo: item.prazo ?? '-',
-          }))
+          .map((item: any, idx: number) => {
+            const idReal = item.id ?? item.obraId ?? item.codigo ?? idx + 1
+            return {
+              id: idReal,
+              numeroProjeto: item.numeroProjeto ?? `#${String(idReal).padStart(4, '0')}`,
+              cliente: item.cliente?.nome ?? item.clienteNome ?? 'Cliente não informado',
+              endereco: item.rua ? `${item.rua}, ${item.numero ?? ''}` : (item.endereco ?? '-'),
+              vendedor: item.vendedor?.nome ?? item.vendedorNome ?? '-',
+              status: item.status ?? 'Andamento',
+              prazo: item.prazo ?? '-',
+            }
+          })
       }
     }
   } catch (error) {
@@ -207,7 +210,6 @@ onMounted(async () => {
     carregando.value = false
   }
 
-  // Sincroniza edições feitas na tela de edição
   try {
     const editadasRaw = localStorage.getItem(STORAGE_OBRAS_EDITADAS_KEY)
     if (editadasRaw) {

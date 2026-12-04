@@ -1,6 +1,5 @@
 <template>
   <div class="app-container">
-
     <main class="main-content">
       <header class="top-bar">
         <div class="top-bar-left">
@@ -116,7 +115,6 @@
 
           <!-- ABA HISTÓRICO -->
           <div v-else class="tab-content history-tab-content">
-            <!-- Stepper Horizontal -->
             <div class="stepper-scroll-wrapper">
               <div class="horizontal-stepper">
                 <template v-for="(etapa, idx) in obra.etapas" :key="etapa.chave">
@@ -158,7 +156,6 @@
               </div>
             </div>
 
-            <!-- Lista Vertical: Histórico do andamento -->
             <div class="andamento-section">
               <h2 class="andamento-heading">Histórico do andamento</h2>
 
@@ -217,7 +214,7 @@
           </div>
         </section>
 
-        <!-- Produtos do projeto (exibido na aba Dados Gerais) -->
+        <!-- Produtos do projeto -->
         <section v-if="abaAtiva === 'gerais'" class="products-section">
           <h2 class="products-section-title">Produtos do projeto</h2>
 
@@ -253,16 +250,11 @@
 </template>
 
 <script setup lang="ts">
-import AppSidebar from '@/components/AppSidebar.vue'
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
-  Home,
   Calendar,
   Wrench,
-  ClipboardList,
-  Users,
-  FileText,
   ArrowLeft,
   Pencil,
   Trash2,
@@ -337,105 +329,159 @@ interface ObraDetalhe {
 const abaAtiva = ref<'gerais' | 'historico'>('gerais')
 const excluindo = ref(false)
 
-const gerarEtapasPadrao = (
+function formatarData(valor?: string, curta = false): string {
+  if (!valor) return ''
+  const data = new Date(valor)
+  if (isNaN(data.getTime())) return String(valor)
+  const dia = String(data.getUTCDate()).padStart(2, '0')
+  const mes = String(data.getUTCMonth() + 1).padStart(2, '0')
+  const ano = data.getUTCFullYear()
+  return curta ? `${dia}/${mes}` : `${dia}/${mes}/${ano}`
+}
+
+function normalizarTexto(texto: string): string {
+  return texto
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+}
+
+const gerarEtapasComApi = (
   statusAtual: string,
   vendedorNome = 'Ana Carolina',
+  registrosApi: any[] = [],
 ): {
   etapas: EtapaHorizontal[]
   historicoDetalhado: HistoricoAndamentoItem[]
 } => {
-  const s = statusAtual.toLowerCase()
+  const s = normalizarTexto(String(statusAtual || ''))
 
   let estadoProducao: EstadoEtapa = 'concluido'
   let estadoInstalacao: EstadoEtapa = 'andamento'
   let estadoFinalizacao: EstadoEtapa = 'pendente'
 
-  if (s.includes('finalizado') || s.includes('concluído')) {
+  if (s.includes('finalizado') || s.includes('concluido')) {
     estadoProducao = 'concluido'
     estadoInstalacao = 'concluido'
     estadoFinalizacao = 'concluido'
-  } else if (
-    s.includes('produção') ||
-    s.includes('producao') ||
-    s.includes('liberação') ||
-    s.includes('pendência')
-  ) {
+  } else if (s.includes('producao') || s.includes('liberacao') || s.includes('pendencia')) {
     estadoProducao = 'andamento'
     estadoInstalacao = 'pendente'
     estadoFinalizacao = 'pendente'
   }
 
+  const buscarRegistro = (chave: string) =>
+    registrosApi.find((reg) =>
+      normalizarTexto(String(reg?.etapa || reg?.tipo || reg?.titulo || reg?.descricao || '')).includes(chave),
+    )
+
+  const regVenda = buscarRegistro('venda')
+  const regMedicao = buscarRegistro('medicao')
+  const regProducao = buscarRegistro('producao')
+  const regInstalacao = buscarRegistro('instalacao')
+  const regFinalizacao = buscarRegistro('finalizacao')
+
+  const resolverEstado = (reg: any, fallback: EstadoEtapa): EstadoEtapa => {
+    if (!reg) return fallback
+    const st = normalizarTexto(String(reg.status || 'concluido'))
+    if (st.includes('andamento') || st.includes('execucao')) return 'andamento'
+    if (st.includes('pendente')) return 'pendente'
+    return 'concluido'
+  }
+
+  const stVenda = resolverEstado(regVenda, 'concluido')
+  const stMedicao = resolverEstado(regMedicao, 'concluido')
+  const stProducao = resolverEstado(regProducao, estadoProducao)
+  const stInstalacao = resolverEstado(regInstalacao, estadoInstalacao)
+  const stFinalizacao = resolverEstado(regFinalizacao, estadoFinalizacao)
+
+  const dataReg = (reg: any, curta: boolean, padrao: string) => {
+    const raw = reg?.data || reg?.dataRegistro || reg?.createdAt || reg?.dataHora
+    return raw ? formatarData(raw, curta) : padrao
+  }
+
+  const respReg = (reg: any, padrao: string) =>
+    reg?.responsavelNome || reg?.responsavel || reg?.equipeNome || reg?.usuarioNome || padrao
+
   return {
     etapas: [
-      { chave: 'venda', titulo: 'Venda', dataCurta: '10/06', estado: 'concluido', icone: 'check' },
+      {
+        chave: 'venda',
+        titulo: 'Venda',
+        dataCurta: dataReg(regVenda, true, '10/06'),
+        estado: stVenda,
+        icone: 'check',
+      },
       {
         chave: 'medicao',
         titulo: 'Medição',
-        dataCurta: '12/08',
-        estado: 'concluido',
+        dataCurta: dataReg(regMedicao, true, '12/08'),
+        estado: stMedicao,
         icone: 'check',
       },
       {
         chave: 'producao',
         titulo: 'Produção',
-        dataCurta: '25/08',
-        estado: estadoProducao,
+        dataCurta: dataReg(regProducao, true, '25/08'),
+        estado: stProducao,
         icone: 'factory',
       },
       {
         chave: 'instalacao',
         titulo: 'Instalação',
-        dataCurta: '07/10',
-        estado: estadoInstalacao,
+        dataCurta: dataReg(regInstalacao, true, '07/10'),
+        estado: stInstalacao,
         icone: 'wrench',
       },
       {
         chave: 'finalizacao',
         titulo: 'Finalização',
-        dataCurta: '',
-        estado: estadoFinalizacao,
+        dataCurta: dataReg(regFinalizacao, true, ''),
+        estado: stFinalizacao,
         icone: 'flag',
       },
     ],
     historicoDetalhado: [
       {
         titulo: 'Venda realizada',
-        dataCompleta: '10/08/2025',
+        dataCompleta: dataReg(regVenda, false, '10/08/2025'),
         responsavelLabel: 'Vendedor',
-        responsavel: vendedorNome,
-        estado: 'concluido',
+        responsavel: respReg(regVenda, vendedorNome),
+        estado: stVenda,
         icone: 'check',
       },
       {
         titulo: 'Medição final',
-        dataCompleta: '12/08/2025',
+        dataCompleta: dataReg(regMedicao, false, '12/08/2025'),
         responsavelLabel: 'Responsável',
-        responsavel: 'Gabriel',
-        estado: 'concluido',
+        responsavel: respReg(regMedicao, 'Gabriel'),
+        estado: stMedicao,
         icone: 'medicao',
       },
       {
         titulo: 'Produção',
-        dataCompleta: estadoProducao === 'concluido' ? '12/08/2025' : '',
+        dataCompleta: stProducao !== 'pendente' ? dataReg(regProducao, false, '12/08/2025') : '',
         responsavelLabel: 'Responsável',
-        responsavel: 'Produção',
-        estado: estadoProducao,
+        responsavel: respReg(regProducao, 'Produção'),
+        estado: stProducao,
         icone: 'factory',
       },
       {
         titulo: 'Instalação',
-        dataCompleta: estadoInstalacao !== 'pendente' ? '07/10/2025' : '',
+        dataCompleta: stInstalacao !== 'pendente' ? dataReg(regInstalacao, false, '07/10/2025') : '',
         responsavelLabel: 'Responsável',
-        responsavel: 'Equipe Externa',
-        estado: estadoInstalacao,
+        responsavel: respReg(regInstalacao, 'Equipe Externa'),
+        estado: stInstalacao,
         icone: 'wrench',
       },
       {
         titulo: 'Finalização',
-        dataCompleta: estadoFinalizacao === 'concluido' ? '20/10/2025' : '',
+        dataCompleta:
+          stFinalizacao === 'concluido' ? dataReg(regFinalizacao, false, '20/10/2025') : '',
         responsavelLabel: 'Responsável',
-        responsavel: 'Gestor',
-        estado: estadoFinalizacao,
+        responsavel: respReg(regFinalizacao, 'Gestor'),
+        estado: stFinalizacao,
         icone: 'flag',
       },
     ],
@@ -472,100 +518,7 @@ const mocksPorId: Record<string, ObraDetalhe> = {
         observacoes: '',
       },
     ],
-    ...gerarEtapasPadrao('Em instalação', 'Ana Carolina'),
-  },
-  '18': {
-    id: 18,
-    numeroProjeto: '#0018',
-    status: 'Com pendência',
-    cep: '17501-010',
-    rua: 'Av. Principal',
-    numero: '456',
-    complemento: '',
-    bairro: 'Centro',
-    cidade: 'Marília',
-    estado: 'SP',
-    prazoIso: '2026-12-20',
-    endereco: 'Av. Principal, 456 - Marília/SP',
-    vendedor: 'Ana Carolina',
-    prazoEntrega: '20 dias',
-    clienteNome: 'Edificio Central',
-    clienteTelefone: '(14) 99712-3344',
-    clienteEmail: 'contato@edificiocentral.com.br',
-    observacoes: 'Aguardando confirmação de medidas do vão principal',
-    produtos: [
-      {
-        id: 2,
-        nome: 'Janela',
-        quantidade: 2,
-        localizacao: 'Fachada',
-        medidas: '1,50 × 1,20',
-        observacoes: 'Vidro temperado',
-      },
-    ],
-    ...gerarEtapasPadrao('Com pendência', 'Ana Carolina'),
-  },
-  '20': {
-    id: 20,
-    numeroProjeto: '#0020',
-    status: 'Em produção',
-    cep: '17502-020',
-    rua: 'Rua do Sol',
-    numero: '120',
-    complemento: '',
-    bairro: 'Jardim',
-    cidade: 'Marília',
-    estado: 'SP',
-    prazoIso: '2026-12-25',
-    endereco: 'Rua do Sol, 120 - Marília/SP',
-    vendedor: 'Ana Carolina',
-    prazoEntrega: '25 dias',
-    clienteNome: 'Cond. Por do sol',
-    clienteTelefone: '(14) 99655-8899',
-    clienteEmail: 'administracao@pordosol.com.br',
-    observacoes: 'Corte de perfis em andamento na fábrica',
-    produtos: [
-      {
-        id: 3,
-        nome: 'Portão',
-        quantidade: 1,
-        localizacao: 'Garagem',
-        medidas: '2,40 × 3,20',
-        observacoes: 'Automático',
-      },
-    ],
-    ...gerarEtapasPadrao('Em produção', 'Ana Carolina'),
-  },
-  '30': {
-    id: 30,
-    numeroProjeto: '#0030',
-    status: 'Em instalação',
-    cep: '17503-030',
-    rua: 'Rua Babuino',
-    numero: '222',
-    complemento: '',
-    bairro: 'Bela Vista',
-    cidade: 'Marília',
-    estado: 'SP',
-    prazoIso: '2026-12-30',
-    endereco: 'Rua Babuino, 222 - Marília/SP',
-    vendedor: 'Geovanna',
-    prazoEntrega: '30 dias',
-    clienteNome: 'Residencial Jardim',
-    clienteTelefone: '(14) 99811-2233',
-    clienteEmail: 'obras@residencialjardim.com.br',
-    observacoes: 'Equipe externa agendada no período da manhã',
-    produtos: [
-      {
-        id: 4,
-        nome: 'Box',
-        quantidade: 1,
-        localizacao: 'Suíte Master',
-        medidas: '1,90 × 1,30',
-        observacoes: 'Incolor 8mm',
-      },
-    ],
-    ...gerarEtapasPadrao('Em instalação', 'Geovanna'),
+    ...gerarEtapasComApi('Em instalação', 'Ana Carolina'),
   },
 }
 
@@ -580,7 +533,7 @@ const irParaEditar = () => {
 }
 
 const classeCorStatus = (status: string) => {
-  const s = status.toLowerCase()
+  const s = String(status || '').toLowerCase()
   if (s.includes('finalizado') || s.includes('instalação') || s.includes('concluído')) {
     return 'status-green'
   }
@@ -602,7 +555,7 @@ const registrarInativacaoLocal = (id: string | number) => {
 
 const inativarObra = async () => {
   const confirmou = window.confirm(
-    `Deseja realmente inativar/excluir a obra ${obra.value.numeroProjeto}?\nO registro permanecerá salvo no histórico do banco de dados.`,
+    `Deseja realmente inativar/excluir a obra ${obra.value.numeroProjeto}?`,
   )
   if (!confirmou) return
 
@@ -620,11 +573,7 @@ const inativarObra = async () => {
       await fetch(`${API_URL}/Obras/${idAtual}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: idAtual,
-          ativo: false,
-          status: obra.value.status,
-        }),
+        body: JSON.stringify({ id: idAtual, ativo: false, status: obra.value.status }),
       })
     }
   } catch (error) {
@@ -632,7 +581,6 @@ const inativarObra = async () => {
   } finally {
     registrarInativacaoLocal(idAtual)
     excluindo.value = false
-    alert('Obra removida da listagem ativa com sucesso!')
     router.push('/obras')
   }
 }
@@ -640,14 +588,14 @@ const inativarObra = async () => {
 onMounted(async () => {
   const idParam = String(route.params.id ?? '15')
 
-  if (mocksPorId[idParam]) {
-    obra.value = { ...mocksPorId[idParam] }
-  } else {
-    obra.value = {
-      ...mocksPorId['15']!,
-      id: idParam,
-      numeroProjeto: `#${idParam.padStart(4, '0')}`,
-    }
+  if (route.query.aba === 'historico') {
+    abaAtiva.value = 'historico'
+  }
+
+  obra.value = {
+    ...mocksPorId['15']!,
+    id: idParam,
+    numeroProjeto: `#${idParam.padStart(4, '0')}`,
   }
 
   try {
@@ -663,17 +611,7 @@ onMounted(async () => {
             ? `${ed.rua}, ${ed.numero ?? ''} - ${ed.cidade ?? 'Marília'}/${ed.estado ?? 'SP'}`
             : obra.value.endereco,
           prazoEntrega: ed.prazo || obra.value.prazoEntrega,
-          produtos: Array.isArray(ed.produtos)
-            ? ed.produtos.map((p: any) => ({
-                id: p.id,
-                nome: p.nome,
-                quantidade: p.quantidade ?? 1,
-                localizacao: p.localizacao ?? 'Geral',
-                medidas: p.medidas ?? '-',
-                observacoes: p.observacoes ?? '',
-              }))
-            : obra.value.produtos,
-          ...gerarEtapasPadrao(ed.status ?? obra.value.status, ed.vendedor ?? obra.value.vendedor),
+          ...gerarEtapasComApi(ed.status ?? obra.value.status, ed.vendedor ?? obra.value.vendedor),
         }
       }
     }
@@ -682,28 +620,27 @@ onMounted(async () => {
   }
 
   try {
-    const response = await fetch(`${API_URL}/Obras/${idParam}`)
-    if (response.ok) {
-      const dados = await response.json()
+    const [resObra, resInfo, resRegistros] = await Promise.all([
+      fetch(`${API_URL}/Obras/${idParam}`),
+      fetch(`${API_URL}/InformacoesObra/${idParam}`),
+      fetch(`${API_URL}/registros/obra/${idParam}`),
+    ])
+
+    const registrosApi = resRegistros.ok ? await resRegistros.json() : []
+
+    if (resObra.ok || resInfo.ok) {
+      const dadosObra = resObra.ok ? await resObra.json() : {}
+      const dadosInfo = resInfo.ok ? await resInfo.json() : {}
+      const dados = { ...dadosObra, ...dadosInfo }
+
       const statusCarregado = dados.status ?? obra.value.status
       const vendedorCarregado = dados.vendedor?.nome ?? dados.vendedorNome ?? obra.value.vendedor
 
       obra.value = {
         ...obra.value,
-        id: dados.id ?? idParam,
+        id: dados.id ?? dados.obraId ?? idParam,
         numeroProjeto: dados.numeroProjeto ?? `#${String(dados.id ?? idParam).padStart(4, '0')}`,
         status: statusCarregado,
-        cep: dados.cep ?? obra.value.cep,
-        rua: dados.rua ?? obra.value.rua,
-        numero: dados.numero ?? obra.value.numero,
-        complemento: dados.complemento ?? obra.value.complemento,
-        bairro: dados.bairro ?? obra.value.bairro,
-        cidade: dados.cidade ?? obra.value.cidade,
-        estado: dados.estado ?? obra.value.estado,
-        clienteId: dados.clienteId ?? dados.cliente?.id ?? obra.value.clienteId,
-        vendedorId: dados.vendedorId ?? dados.vendedor?.id ?? obra.value.vendedorId,
-        equipeId: dados.equipeId ?? dados.equipe?.id ?? obra.value.equipeId,
-        prazoIso: dados.prazo ?? obra.value.prazoIso,
         endereco: dados.rua
           ? `${dados.rua}, ${dados.numero ?? ''} - ${dados.cidade ?? 'Marília'}/${dados.estado ?? 'SP'}`
           : (dados.endereco ?? obra.value.endereco),
@@ -724,7 +661,11 @@ onMounted(async () => {
                 observacoes: p.observacoes ?? '',
               }))
             : obra.value.produtos,
-        ...gerarEtapasPadrao(statusCarregado, vendedorCarregado),
+        ...gerarEtapasComApi(
+          statusCarregado,
+          vendedorCarregado,
+          Array.isArray(registrosApi) ? registrosApi : [],
+        ),
       }
     }
   } catch (error) {
@@ -736,13 +677,7 @@ onMounted(async () => {
 <style scoped>
 * {
   box-sizing: border-box;
-  font-family:
-    'Inter',
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    Roboto,
-    sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .app-container {
@@ -750,56 +685,6 @@ onMounted(async () => {
   height: 100vh;
   overflow: hidden;
   background-color: #ececec;
-}
-
-.sidebar {
-  width: 84px;
-  background-color: #071126;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-top: 24px;
-  flex-shrink: 0;
-  z-index: 30;
-}
-
-.logo-container {
-  margin-bottom: 36px;
-  display: flex;
-  justify-content: center;
-}
-
-.logo-img {
-  width: 46px;
-  height: auto;
-  object-fit: contain;
-}
-
-.sidebar-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  width: 100%;
-  align-items: center;
-}
-
-.nav-item {
-  background: transparent;
-  border: none;
-  color: #cbd5e1;
-  cursor: pointer;
-  padding: 10px;
-  border-radius: 8px;
-  transition: all 0.2s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.nav-item:hover,
-.nav-item.active {
-  color: #ffffff;
-  background-color: rgba(255, 255, 255, 0.08);
 }
 
 .main-content {
@@ -846,16 +731,6 @@ onMounted(async () => {
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
-}
-
-.btn-excluir-obra:hover:not(:disabled) {
-  background-color: #fef2f2;
-}
-
-.btn-excluir-obra:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 
 .btn-editar-obra {
@@ -870,11 +745,6 @@ onMounted(async () => {
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.btn-editar-obra:hover {
-  background-color: #172554;
 }
 
 .btn-voltar {
@@ -888,11 +758,6 @@ onMounted(async () => {
   font-weight: 500;
   cursor: pointer;
   padding: 4px 6px;
-  transition: color 0.2s;
-}
-
-.btn-voltar:hover {
-  color: #111827;
 }
 
 .obra-header-info {
@@ -971,11 +836,6 @@ onMounted(async () => {
   font-weight: 600;
   color: #6b7280;
   cursor: pointer;
-  transition: all 0.2s;
-}
-
-.tab-btn:hover {
-  color: #111827;
 }
 
 .tab-btn.active {
@@ -1025,11 +885,6 @@ onMounted(async () => {
   margin-top: 8px;
 }
 
-.obs-block .col-heading {
-  margin-bottom: 10px;
-}
-
-/* STEPPER HORIZONTAL */
 .stepper-scroll-wrapper {
   width: 100%;
   overflow-x: auto;
@@ -1144,7 +999,6 @@ onMounted(async () => {
   background-color: #706e6e;
 }
 
-/* TIMELINE VERTICAL (HISTÓRICO DO ANDAMENTO) */
 .andamento-heading {
   font-size: 16px;
   font-weight: 700;
@@ -1233,11 +1087,6 @@ onMounted(async () => {
   color: #6b7280;
 }
 
-.v-meta-icon {
-  color: #4b5563;
-  flex-shrink: 0;
-}
-
 .v-status-col {
   padding-top: 6px;
   min-width: 105px;
@@ -1313,141 +1162,13 @@ onMounted(async () => {
 
 .products-list-table td {
   font-size: 13px;
-  font-weight: 500;
-  color: #6b7280;
-  padding: 6px 12px 4px 0;
+  color: #4b5563;
+  padding: 6px 12px 6px 0;
 }
 
 .empty-text {
-  font-size: 13px;
-  color: #6b7280;
-}
-
-@media (max-width: 900px) {
-  .main-content {
-    padding: 24px;
-  }
-
-  .details-card,
-  .details-card.history-mode {
-    padding: 20px 24px 28px 24px;
-  }
-}
-
-@media (max-width: 768px) {
-  .app-container {
-    display: block;
-    height: 100dvh;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .sidebar {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    width: 100%;
-    height: 60px;
-    flex-direction: row;
-    justify-content: space-around;
-    padding: 0 12px;
-    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.15);
-    z-index: 40;
-  }
-
-  .logo-container {
-    display: none;
-  }
-
-  .sidebar-nav {
-    flex-direction: row;
-    justify-content: space-around;
-    gap: 4px;
-  }
-
-  .main-content {
-    display: block;
-    height: auto;
-    min-height: 100dvh;
-    padding: 20px 16px 96px 16px;
-    overflow: visible;
-  }
-
-  .top-bar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 14px;
-    margin-bottom: 18px;
-  }
-
-  .top-bar-left {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-  }
-
-  .top-bar-actions {
-    width: 100%;
-  }
-
-  .btn-excluir-obra,
-  .btn-editar-obra {
-    flex: 1;
-    justify-content: center;
-    padding: 10px 14px;
-  }
-
-  .obra-header-info {
-    gap: 16px;
-  }
-
-  .obra-titulo {
-    font-size: 21px;
-  }
-
-  .content-scroll-area {
-    display: block;
-    overflow: visible;
-    padding-right: 0;
-  }
-
-  .details-card,
-  .details-card.history-mode {
-    padding: 18px 16px 22px 16px;
-    margin-bottom: 24px;
-  }
-
-  .tabs-bar {
-    gap: 20px;
-    margin-bottom: 22px;
-  }
-
-  .info-columns {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .info-item {
-    margin-bottom: 16px;
-  }
-
-  .v-timeline-row {
-    gap: 10px;
-  }
-
-  .v-status-col {
-    min-width: auto;
-  }
-
-  .badge-concluido,
-  .badge-andamento {
-    padding: 4px 10px;
-    font-size: 11px;
-  }
-
-  .products-box {
-    padding: 12px 14px;
-  }
+  text-align: center;
+  color: #9ca3af;
+  padding: 16px 0 !important;
 }
 </style>
