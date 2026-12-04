@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    
+
     <main class="main-content">
       <h1 class="page-title">Cadastro de Obras</h1>
 
@@ -309,7 +309,8 @@
 <script setup lang="ts">
 import { reactive, ref, computed, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { Home, Calendar, Wrench, ClipboardList, Users, FileText, Search } from 'lucide-vue-next'
+import { Calendar, Search } from 'lucide-vue-next'
+import AppSidebar from '@/components/AppSidebar.vue'
 import ModalCadastroCliente from '@/components/ModalCadastroCliente.vue'
 import ModalCadastroVendedor from '@/components/ModalCadastroVendedor.vue'
 import ModalCadastroEquipe from '@/components/ModalCadastroEquipe.vue'
@@ -525,23 +526,36 @@ const cadastrarObra = async () => {
     return
   }
 
+  const equipeSelecionada = equipes.value.find((eq) => String(eq.id) === String(form.equipeId))
+  const nomeEquipe = equipeSelecionada?.nome ?? ''
+
+  if (!nomeEquipe) {
+    alert('Selecione uma equipe válida.')
+    return
+  }
+
   salvando.value = true
 
   const payload = {
     cep: form.cep.replace(/\D/g, ''),
     rua: form.rua,
     numero: form.numero,
-    complemento: form.complemento,
+    complemento: form.complemento || null,
     bairro: form.bairro,
     cidade: form.cidade,
     estado: form.estado,
-    clienteId: form.clienteId,
-    vendedorId: form.vendedorId,
-    equipeId: form.equipeId,
+    clienteId: Number(form.clienteId),
+    vendedorId: Number(form.vendedorId),
+    equipe: nomeEquipe,
     prazo: form.prazo,
     status: form.status,
-    observacoes: form.observacoes,
-    produtos: produtosAtivos.value.map(({ editando, ...resto }) => resto),
+    observacoes: form.observacoes || null,
+    produtosUtilizados: produtosAtivos.value.map((item) => ({
+      produto: item.nome,
+      quantidade: Number(item.quantidade),
+      medidas: item.medidas?.trim() || '-',
+      observacoes: item.observacoes?.trim() || null,
+    })),
   }
 
   try {
@@ -558,9 +572,8 @@ const cadastrarObra = async () => {
       throw new Error(erroTexto || `Erro HTTP: ${response.status}`)
     }
 
-    const data = await response.json()
     alert('Obra cadastrada com sucesso!')
-    console.log('Resposta do servidor:', data)
+    router.push('/obras')
   } catch (error: any) {
     console.error('Erro ao cadastrar obra:', error)
     alert(error.message || 'Erro ao conectar com a API em localhost:5006.')
@@ -642,22 +655,7 @@ const desativarProduto = (id: number) => {
 }
 
 const cancelar = () => {
-  if (confirm('Deseja limpar o formulário?')) {
-    form.cep = ''
-    form.rua = ''
-    form.numero = ''
-    form.complemento = ''
-    form.bairro = ''
-    form.cidade = ''
-    form.estado = ''
-    form.clienteId = ''
-    form.vendedorId = ''
-    form.equipeId = ''
-    form.prazo = ''
-    form.status = 'Andamento'
-    form.observacoes = ''
-    produtos.value = []
-  }
+  router.push('/obras')
 }
 </script>
 
