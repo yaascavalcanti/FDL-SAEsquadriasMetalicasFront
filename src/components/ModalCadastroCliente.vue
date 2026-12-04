@@ -24,6 +24,7 @@
             v-model="form.telefone"
             type="text"
             maxlength="15"
+            
             placeholder="Ex. (11)9999-9999"
           />
         </div>

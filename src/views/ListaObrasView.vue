@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <AppSidebar />
+
 
     <main class="main-content">
       <h1 class="page-title">Obras</h1>

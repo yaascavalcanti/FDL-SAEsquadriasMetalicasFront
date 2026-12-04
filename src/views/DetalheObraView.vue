@@ -1,6 +1,5 @@
 <template>
   <div class="app-container">
-    <AppSidebar />
 
     <main class="main-content">
       <header class="top-bar">
