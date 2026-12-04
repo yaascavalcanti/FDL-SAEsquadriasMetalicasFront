@@ -180,6 +180,7 @@ const visualizarObra = (obra: ObraListagem) => {
   router.push(`/obras/${obra.id}`)
 }
 
+
 onMounted(async () => {
   carregando.value = true
   try {
