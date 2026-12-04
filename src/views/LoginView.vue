@@ -36,7 +36,7 @@
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              stroke-width="1.8"
+              stroke-width="2"
               stroke-linecap="round"
               stroke-linejoin="round"
             >
@@ -60,7 +60,7 @@
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              stroke-width="1.8"
+              stroke-width="2"
               stroke-linecap="round"
               stroke-linejoin="round"
             >
@@ -151,6 +151,7 @@ const fazerLogin = async () => {
       mensagem.value = 'Login realizado com sucesso! Redirecionando...'
 
       setTimeout(() => {
+        router.push('/cadastro-obras')
         router.push('/inicio')
       }, 600)
     } else {
@@ -183,17 +184,16 @@ const fazerLogin = async () => {
   -webkit-font-smoothing: antialiased;
 }
 
-/* =========================================
-   LADO ESQUERDO (IMAGEM + LOGO SOBREPOSTO)
-========================================= */
+
 .lado-imagem {
   position: relative;
-  width: 45%;
+  width: 36vw;
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .imagem-fundo {
@@ -208,7 +208,7 @@ const fazerLogin = async () => {
 .overlay-imagem {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.25);
+  background: rgba(0, 0, 0, 0.35);
   z-index: 2;
 }
 
@@ -219,61 +219,60 @@ const fazerLogin = async () => {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  margin-top: 130px;
+  margin-top: 160px;
   padding: 0 24px;
 }
 
 .logo-titulo {
-  width: clamp(95px, 11vw, 135px);
+  width: 490px;
   height: auto;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .conteudo-logo h2 {
   font-family: 'Playfair Display', Georgia, serif;
   color: #ffffff;
-  font-size: clamp(1.4rem, 2.2vw, 2.1rem);
+  font-size: 62px;
   font-weight: 700;
   letter-spacing: 0.4px;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
 }
 
-/* =========================================
-   LADO DIREITO (FORMULÁRIO DE LOGIN)
-========================================= */
+
 .lado-login {
-  width: 55%;
+  width: 64vw;
   min-height: 100vh;
   background-color: #050d21;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 32px 24px;
+  padding: 40px;
 }
 
 .card-login {
   background-color: #151d30;
   width: 100%;
-  max-width: 460px;
-  padding: 52px 44px;
-  border-radius: 16px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  max-width: 620px;
+  padding: 72px 64px;
+  border-radius: 20px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
 }
 
 .titulo {
-  margin-bottom: 34px;
+  margin-bottom: 46px;
 }
 
 .titulo h1 {
   color: #ffffff;
-  font-size: clamp(1.45rem, 2vw, 1.75rem);
+  font-size: 52px;
   font-weight: 700;
-  margin-bottom: 6px;
+  margin-bottom: 10px;
+  line-height: 1.2;
 }
 
 .titulo p {
   color: #cbd5e1;
-  font-size: 0.9rem;
+  font-size: 23px;
 }
 
 
@@ -281,10 +280,10 @@ const fazerLogin = async () => {
   display: flex;
   align-items: center;
   background-color: #3b4254;
-  border-radius: 8px;
-  padding: 0 16px;
-  height: 50px;
-  margin-bottom: 20px;
+  border-radius: 10px;
+  padding: 0 22px;
+  height: 66px;
+  margin-bottom: 28px;
   border: 1px solid transparent;
   transition: border-color 0.2s ease;
 }
@@ -294,10 +293,10 @@ const fazerLogin = async () => {
 }
 
 .campo .icone {
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   color: #9ca3af;
-  margin-right: 12px;
+  margin-right: 16px;
   flex-shrink: 0;
 }
 
@@ -329,14 +328,14 @@ const fazerLogin = async () => {
 
 .botao-entrar {
   width: 100%;
-  height: 50px;
-  margin-top: 14px;
+  height: 66px;
+  margin-top: 22px;
   background-color: #d4b038;
   color: #0f172a;
-  font-size: 1rem;
+  font-size: 40px;
   font-weight: 600;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
   transition: background-color 0.2s ease, transform 0.1s ease, opacity 0.2s ease;
 }
@@ -356,9 +355,9 @@ const fazerLogin = async () => {
 
 
 .mensagem {
-  margin-top: 16px;
+  margin-top: 20px;
   text-align: center;
-  font-size: 0.88rem;
+  font-size: 18px;
   font-weight: 500;
 }
 
@@ -386,32 +385,31 @@ const fazerLogin = async () => {
     margin-top: 0;
   }
 
+  .logo-titulo {
+    width: 120px;
+  }
+
+  .conteudo-logo h2 {
+    font-size: 28px;
+  }
+
   .lado-login {
     width: 100%;
     min-height: auto;
     flex: 1;
     padding: 32px 20px 48px;
   }
-}
-
-@media (max-width: 480px) {
-  .lado-imagem {
-    min-height: 210px;
-    height: 28vh;
-  }
 
   .card-login {
-    padding: 36px 24px;
-    border-radius: 14px;
+    padding: 40px 28px;
   }
 
-  .titulo {
-    margin-bottom: 26px;
+  .titulo h1 {
+    font-size: 30px;
   }
 
-  .campo,
-  .botao-entrar {
-    height: 46px;
+  .titulo p {
+    font-size: 16px;
   }
 }
 </style>

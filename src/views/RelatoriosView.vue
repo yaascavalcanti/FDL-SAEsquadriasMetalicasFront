@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <AppSidebar />
+
 
     <main class="main-content">
       <header class="page-header">
@@ -161,6 +161,7 @@
           </table>
         </div>
       </div>
+      
     </main>
 
     <!-- Modal de Detalhes do Relatório -->

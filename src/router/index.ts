@@ -32,6 +32,9 @@ const router = createRouter({
       component: CadastroObrasView,
     },
     {
+      path: '/editar-obra/:id',
+      name: 'editar-obra',
+      component: CadastroObrasView,
       path: '/detalhe-obra/:id?',
       name: 'detalhe-obra',
       component: DetalheObraView,
@@ -47,6 +50,11 @@ const router = createRouter({
       component: RelatoriosView,
     },
     {
+      path: '/pendencias',
+      name: 'pendencias',
+      component: PendenciasView,
+    },
+  
       path: '/registro-campo',
       name: 'registro-campo',
       component: RegistroCampoView,

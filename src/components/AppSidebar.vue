@@ -9,7 +9,7 @@
       <button
         type="button"
         class="nav-item"
-        :class="{ active: isRotaAtiva('/inicio') }"
+        :class="{ active: isRotaInicio }"
         title="Inicio"
         @click="irPara('/')"
       >
@@ -83,6 +83,8 @@ import { Home, Calendar, Wrench, ClipboardList, Users, FileText } from 'lucide-v
 const route = useRoute()
 const router = useRouter()
 
+const isRotaInicio = computed(() => route.path === '/' || route.path.startsWith('/inicio'))
+
 const isRotaAtiva = (prefixo: string) => route.path.startsWith(prefixo)
 
 const isRotaObras = computed(() => {
@@ -95,26 +97,21 @@ const isRotaObras = computed(() => {
 })
 
 const irPara = (rota: string) => {
-  if (rota === '/' || isRotaObrasRoute(rota)) {
+  const existe = router.getRoutes().some((r) => r.path === rota)
+  if (existe) {
     router.push(rota)
   } else {
-    // Caso a rota futura ainda não tenha sido criada no router, evita quebrar a navegação
-    const existe = router.getRoutes().some((r) => r.path === rota)
-    if (existe) {
-      router.push(rota)
-    } else {
-      router.push('/obras')
-    }
+    router.push('/obras')
   }
 }
-
-const isRotaObrasRoute = (rota: string) =>
-  rota === '/obras' || rota === '/cadastro-obras' || rota === '/cadastro-produtos'
 </script>
 
 <style scoped>
 .sidebar {
   width: 84px;
+  min-width: 84px;
+  max-width: 84px;
+  height: 100vh;
   background-color: #071126;
   display: flex;
   flex-direction: column;
@@ -123,12 +120,17 @@ const isRotaObrasRoute = (rota: string) =>
   flex-shrink: 0;
   z-index: 30;
   overflow: hidden;
-  transition: width 0.25s ease;
+  transition:
+    width 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    min-width 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    max-width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 2px 0 12px rgba(7, 17, 38, 0.14);
 }
 
 .sidebar:hover {
   width: 235px;
+  min-width: 235px;
+  max-width: 235px;
 }
 
 .logo-container {
@@ -181,7 +183,9 @@ const isRotaObrasRoute = (rota: string) =>
   cursor: pointer;
   padding: 11px 16px;
   border-radius: 8px;
-  transition: all 0.2s;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -216,7 +220,7 @@ const isRotaObrasRoute = (rota: string) =>
   background-color: rgba(255, 255, 255, 0.08);
 }
 
-/* Responsividade Mobile: barra inferior fixa sem expansão lateral */
+/* Responsividade Mobile: barra inferior fixa */
 @media (max-width: 768px) {
   .sidebar,
   .sidebar:hover {
@@ -225,6 +229,8 @@ const isRotaObrasRoute = (rota: string) =>
     left: 0;
     right: 0;
     width: 100%;
+    min-width: 100%;
+    max-width: 100%;
     height: 60px;
     flex-direction: row;
     align-items: center;
