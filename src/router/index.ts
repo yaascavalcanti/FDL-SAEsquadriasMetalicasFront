@@ -1,30 +1,30 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import LoginView from '../views/LoginView.vue'
-import CadastroObrasView from '../views/CadastroObrasView.vue'
-import CadastroProdutosView from '../views/CadastroProdutosView.vue'
+import LoginView from '@/views/LoginView.vue'
+import dashboardView from '@/views/dashboardView.vue'
+import CadastroObrasView from '@/views/CadastroObrasView.vue'
+import CadastroProdutosView from '@/views/CadastroProdutosView.vue'
 import ListaObrasView from '@/views/ListaObrasView.vue'
 import DetalheObraView from '@/views/DetalheObraView.vue'
 import RelatoriosView from '@/views/RelatoriosView.vue'
-import PendenciasView from '@/views/PendenciasView.vue'
-
+import RegistroCampoView from '@/views/RegistroCampoView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
-  path: '/',
-  name: 'login',
-  component: LoginView,
-},
-    {
-      path: '/obras',
-      name: 'lista-obras',
-      component: ListaObrasView,
+      path: '/',
+      name: 'login',
+      component: LoginView,
     },
     {
-      path: '/obras/:id',
-      name: 'detalhe-obra',
-      component: DetalheObraView,
+      path: '/inicio',
+      name: 'dashboard',
+      component: dashboardView,
+    },
+    {
+      path: '/obras',
+      name: 'obras',
+      component: ListaObrasView,
     },
     {
       path: '/cadastro-obras',
@@ -35,6 +35,9 @@ const router = createRouter({
       path: '/editar-obra/:id',
       name: 'editar-obra',
       component: CadastroObrasView,
+      path: '/detalhe-obra/:id?',
+      name: 'detalhe-obra',
+      component: DetalheObraView,
     },
     {
       path: '/cadastro-produtos',
@@ -52,6 +55,10 @@ const router = createRouter({
       component: PendenciasView,
     },
   
+      path: '/registro-campo',
+      name: 'registro-campo',
+      component: RegistroCampoView,
+    },
   ],
 })
 
