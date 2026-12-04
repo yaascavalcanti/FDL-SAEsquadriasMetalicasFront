@@ -572,9 +572,7 @@ const cadastrarObra = async () => {
       throw new Error(erroTexto || `Erro HTTP: ${response.status}`)
     }
 
-    const data = await response.json()
     alert('Obra cadastrada com sucesso!')
-    console.log('Resposta do servidor:', data)
     router.push('/obras')
   } catch (error: any) {
     console.error('Erro ao cadastrar obra:', error)
@@ -657,22 +655,7 @@ const desativarProduto = (id: number) => {
 }
 
 const cancelar = () => {
-  if (confirm('Deseja limpar o formulário?')) {
-    form.cep = ''
-    form.rua = ''
-    form.numero = ''
-    form.complemento = ''
-    form.bairro = ''
-    form.cidade = ''
-    form.estado = ''
-    form.clienteId = ''
-    form.vendedorId = ''
-    form.equipeId = ''
-    form.prazo = ''
-    form.status = 'Andamento'
-    form.observacoes = ''
-    produtos.value = []
-  }
+  router.push('/obras')
 }
 </script>
 
@@ -693,6 +676,55 @@ const cancelar = () => {
   height: 100vh;
   overflow: hidden;
   background-color: #f8f9fa;
+}
+
+.sidebar {
+  width: 84px;
+  background-color: #071126;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 24px;
+  flex-shrink: 0;
+}
+
+.logo-container {
+  margin-bottom: 36px;
+  display: flex;
+  justify-content: center;
+}
+
+.logo-img {
+  width: 46px;
+  height: auto;
+  object-fit: contain;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  align-items: center;
+}
+
+.nav-item {
+  background: transparent;
+  border: none;
+  color: #cbd5e1;
+  cursor: pointer;
+  padding: 10px;
+  border-radius: 8px;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-item:hover,
+.nav-item.active {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
 .main-content {

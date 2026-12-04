@@ -11,7 +11,7 @@
         class="nav-item"
         :class="{ active: isRotaInicio }"
         title="Inicio"
-        @click="irPara('/')"
+        @click="irPara('/inicio')"
       >
         <Home :size="20" class="nav-icon" />
         <span class="nav-label">Inicio</span>
@@ -72,18 +72,30 @@
         <span class="nav-label">Relatórios</span>
       </button>
     </nav>
+
+    <div class="sidebar-footer">
+      <button
+        type="button"
+        class="nav-item btn-logout"
+        title="Sair"
+        @click="deslogar"
+      >
+        <LogOut :size="20" class="nav-icon" />
+        <span class="nav-label">Sair</span>
+      </button>
+    </div>
   </aside>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Home, Calendar, Wrench, ClipboardList, Users, FileText } from 'lucide-vue-next'
+import { Home, Calendar, Wrench, ClipboardList, Users, FileText, LogOut } from 'lucide-vue-next'
 
 const route = useRoute()
 const router = useRouter()
 
-const isRotaInicio = computed(() => route.path === '/' || route.path.startsWith('/inicio'))
+const isRotaInicio = computed(() => route.path.startsWith('/inicio'))
 
 const isRotaAtiva = (prefixo: string) => route.path.startsWith(prefixo)
 
@@ -103,6 +115,14 @@ const irPara = (rota: string) => {
   } else {
     router.push('/obras')
   }
+}
+
+const deslogar = () => {
+  localStorage.removeItem('token')
+  localStorage.removeItem('usuario')
+  sessionStorage.clear()
+
+  router.push('/')
 }
 </script>
 
@@ -175,6 +195,13 @@ const irPara = (rota: string) => {
   width: 100%;
 }
 
+.sidebar-footer {
+  margin-top: auto;
+  width: 100%;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
 .nav-item {
   width: 100%;
   background: transparent;
@@ -220,6 +247,15 @@ const irPara = (rota: string) => {
   background-color: rgba(255, 255, 255, 0.08);
 }
 
+.btn-logout:hover {
+  color: #fca5a5;
+  background-color: rgba(239, 68, 68, 0.14);
+}
+
+.btn-logout:hover .nav-label {
+  color: #fca5a5;
+}
+
 /* Responsividade Mobile: barra inferior fixa */
 @media (max-width: 768px) {
   .sidebar,
@@ -240,7 +276,6 @@ const irPara = (rota: string) => {
     z-index: 40;
   }
 
-  
   .logo-container,
   .nav-label {
     display: none;
@@ -250,6 +285,15 @@ const irPara = (rota: string) => {
     flex-direction: row;
     justify-content: space-around;
     gap: 4px;
+    width: auto;
+    flex: 1;
+  }
+
+  .sidebar-footer {
+    margin-top: 0;
+    width: auto;
+    padding-top: 0;
+    border-top: none;
   }
 
   .nav-item {
