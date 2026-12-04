@@ -36,7 +36,7 @@ const aoSelecionarFotos = (event: Event) => {
   if (!target.files) return
 
   Array.from(target.files).forEach((file) => {
-    Fotos.value.push({
+    fotos.value.push({
       arquivo: file,
       preview: URL.createObjectURL(file),
     })
@@ -82,7 +82,7 @@ const finalizarRegistro = async () => {
   formData.append('Status', statusSelecionado.value)
   formData.append('Observacoes', observacaoFinal)
 
-  Fotos.value.forEach((item) => {
+  fotos.value.forEach((item) => {
     formData.append('Fotos', item.arquivo)
   })
 
@@ -91,26 +91,20 @@ const finalizarRegistro = async () => {
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   }
 
-    try {
-    const resposta = await fetch('http://localhost:5006/registros/obra', {
+  try {
+    const resposta = await fetch(`${API_URL}/api/registros`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        Status: Status.value,
-        Observacoes: Observacoes.value,
-        Fotos: Fotos.value
-      }),
+      headers,
+      body: formData,
     })
 
     if (resposta.ok) {
       tipoMensagem.value = 'sucesso'
-      mensagem.value = 'Registo e fotos enviados com sucesso!'
+      mensagem.value = 'Registro e fotos enviados com sucesso!'
 
-      Fotos.value.forEach((f) => URL.revokeObjectURL(f.preview))
-      Fotos.value = []
-      Observacao.value = ''
+      fotos.value.forEach((f) => URL.revokeObjectURL(f.preview))
+      fotos.value = []
+      observacao.value = ''
       listaObservacoes.value = []
 
       setTimeout(() => {
@@ -118,9 +112,9 @@ const finalizarRegistro = async () => {
       }, 1000)
     } else {
       const erroTexto = await resposta.text()
-      console.error('Erro ao enviar registo:', resposta.status, erroTexto)
+      console.error('Erro ao enviar registro:', resposta.status, erroTexto)
       tipoMensagem.value = 'erro'
-      mensagem.value = erroTexto || `Erro ao enviar registo (${resposta.status}).`
+      mensagem.value = erroTexto || `Erro ao enviar registro (${resposta.status}).`
     }
   } catch (error) {
     console.error('Erro de ligação com a API:', error)
@@ -175,9 +169,9 @@ const finalizarRegistro = async () => {
             </button>
           </div>
 
-          <div v-if="Fotos.length > 0" class="grid-fotos">
+          <div v-if="fotos.length > 0" class="grid-fotos">
             <div v-for="(foto, index) in fotos" :key="index" class="foto-card">
-              <img :src="Foto.preview" alt="Foto do serviço" />
+              <img :src="foto.preview" alt="Foto do serviço" />
               <button
                 type="button"
                 class="btn-remover-foto"
@@ -342,6 +336,7 @@ const finalizarRegistro = async () => {
   flex: 1;
   display: flex;
   flex-direction: column;
+  align-items: center;
 }
 
 .cartao-conteudo {
@@ -619,6 +614,7 @@ const finalizarRegistro = async () => {
   }
 
   .conteudo-wrapper {
+    justify-content: center;
     padding: 28px 20px 40px;
   }
 
@@ -627,6 +623,7 @@ const finalizarRegistro = async () => {
     border-radius: 16px;
     padding: 28px 32px;
     box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    margin: 0;
     flex: initial;
   }
 
