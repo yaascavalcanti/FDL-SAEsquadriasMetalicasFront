@@ -1,42 +1,6 @@
 <template>
   <div class="app-container">
-    <aside class="sidebar">
-      <div class="logo-container">
-        <img src="@/assets/logoSA.png" alt="SA Esquadrias" class="logo-img" />
-      </div>
-
-      <nav class="sidebar-nav">
-        <button type="button" class="nav-item active" title="Início">
-          <Home :size="20" />
-        </button>
-
-        <button type="button" class="nav-item" title="Agenda">
-          <Calendar :size="20" />
-        </button>
-
-        <button
-          type="button"
-          class="nav-item"
-          title="Cadastrar Produto"
-          @click="irPara('/cadastro-produtos')"
-        >
-          <Wrench :size="20" />
-        </button>
-
-        <button type="button" class="nav-item" title="Ordens / Checklists">
-          <ClipboardList :size="20" />
-        </button>
-
-        <button type="button" class="nav-item" title="Clientes e Equipes">
-          <Users :size="20" />
-        </button>
-
-        <button type="button" class="nav-item" title="Relatórios">
-          <FileText :size="20" />
-        </button>
-      </nav>
-    </aside>
-
+    
     <main class="main-content">
       <h1 class="page-title">Cadastro de Obras</h1>
 
