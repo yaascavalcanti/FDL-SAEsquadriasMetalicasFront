@@ -1,9 +1,6 @@
 <template>
   <div class="layout-dashboard">
-    <!-- MENU LATERAL PADRONIZADO -->
 
-
-    <!-- CONTEÚDO PRINCIPAL -->
     <main class="conteudo-principal">
       <!-- CABEÇALHO SUPERIOR -->
       <header class="topo-dashboard">
