@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    
+
     <main class="main-content">
       <h1 class="page-title">Cadastro de Obras</h1>
 
@@ -309,7 +309,8 @@
 <script setup lang="ts">
 import { reactive, ref, computed, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { Home, Calendar, Wrench, ClipboardList, Users, FileText, Search } from 'lucide-vue-next'
+import { Calendar, Search } from 'lucide-vue-next'
+import AppSidebar from '@/components/AppSidebar.vue'
 import ModalCadastroCliente from '@/components/ModalCadastroCliente.vue'
 import ModalCadastroVendedor from '@/components/ModalCadastroVendedor.vue'
 import ModalCadastroEquipe from '@/components/ModalCadastroEquipe.vue'
@@ -525,23 +526,36 @@ const cadastrarObra = async () => {
     return
   }
 
+  const equipeSelecionada = equipes.value.find((eq) => String(eq.id) === String(form.equipeId))
+  const nomeEquipe = equipeSelecionada?.nome ?? ''
+
+  if (!nomeEquipe) {
+    alert('Selecione uma equipe válida.')
+    return
+  }
+
   salvando.value = true
 
   const payload = {
     cep: form.cep.replace(/\D/g, ''),
     rua: form.rua,
     numero: form.numero,
-    complemento: form.complemento,
+    complemento: form.complemento || null,
     bairro: form.bairro,
     cidade: form.cidade,
     estado: form.estado,
-    clienteId: form.clienteId,
-    vendedorId: form.vendedorId,
-    equipeId: form.equipeId,
+    clienteId: Number(form.clienteId),
+    vendedorId: Number(form.vendedorId),
+    equipe: nomeEquipe,
     prazo: form.prazo,
     status: form.status,
-    observacoes: form.observacoes,
-    produtos: produtosAtivos.value.map(({ editando, ...resto }) => resto),
+    observacoes: form.observacoes || null,
+    produtosUtilizados: produtosAtivos.value.map((item) => ({
+      produto: item.nome,
+      quantidade: Number(item.quantidade),
+      medidas: item.medidas?.trim() || '-',
+      observacoes: item.observacoes?.trim() || null,
+    })),
   }
 
   try {
@@ -561,6 +575,7 @@ const cadastrarObra = async () => {
     const data = await response.json()
     alert('Obra cadastrada com sucesso!')
     console.log('Resposta do servidor:', data)
+    router.push('/obras')
   } catch (error: any) {
     console.error('Erro ao cadastrar obra:', error)
     alert(error.message || 'Erro ao conectar com a API em localhost:5006.')
@@ -678,55 +693,6 @@ const cancelar = () => {
   height: 100vh;
   overflow: hidden;
   background-color: #f8f9fa;
-}
-
-.sidebar {
-  width: 84px;
-  background-color: #071126;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-top: 24px;
-  flex-shrink: 0;
-}
-
-.logo-container {
-  margin-bottom: 36px;
-  display: flex;
-  justify-content: center;
-}
-
-.logo-img {
-  width: 46px;
-  height: auto;
-  object-fit: contain;
-}
-
-.sidebar-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  width: 100%;
-  align-items: center;
-}
-
-.nav-item {
-  background: transparent;
-  border: none;
-  color: #cbd5e1;
-  cursor: pointer;
-  padding: 10px;
-  border-radius: 8px;
-  transition: all 0.2s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.nav-item:hover,
-.nav-item.active {
-  color: #ffffff;
-  background-color: rgba(255, 255, 255, 0.08);
 }
 
 .main-content {
