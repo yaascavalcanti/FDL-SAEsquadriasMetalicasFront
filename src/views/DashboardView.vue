@@ -1,7 +1,6 @@
 <template>
   <div class="layout-dashboard">
 
-    <!-- CONTEÚDO PRINCIPAL -->
     <main class="conteudo-principal">
       <!-- CABEÇALHO SUPERIOR -->
       <header class="topo-dashboard">
