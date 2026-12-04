@@ -240,6 +240,7 @@ const irPara = (rota: string) => {
     z-index: 40;
   }
 
+  
   .logo-container,
   .nav-label {
     display: none;
