@@ -1,12 +1,13 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import LoginView from '@/views/LoginView.vue'
-import dashboardView from '@/views/dashboardView.vue'
+import dashboardView from '@/views/DashboardView.vue'
 import CadastroObrasView from '@/views/CadastroObrasView.vue'
 import CadastroProdutosView from '@/views/CadastroProdutosView.vue'
 import ListaObrasView from '@/views/ListaObrasView.vue'
 import DetalheObraView from '@/views/DetalheObraView.vue'
 import RelatoriosView from '@/views/RelatoriosView.vue'
 import RegistroCampoView from '@/views/RegistroCampoView.vue'
+import PendenciasView from '@/views/PendenciasView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -54,12 +55,13 @@ const router = createRouter({
       name: 'pendencias',
       component: PendenciasView,
     },
+    {
   
       path: '/registro-campo',
       name: 'registro-campo',
       component: RegistroCampoView,
-    },
+    }
   ],
-})
+})  
 
 export default router
