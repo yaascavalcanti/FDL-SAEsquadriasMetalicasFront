@@ -291,4 +291,5 @@ const deslogar = () => {
     padding: 10px;
   }
 }
+
 </style>
