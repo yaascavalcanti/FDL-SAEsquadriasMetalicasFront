@@ -255,6 +255,7 @@ const finalizarRegistro = async () => {
     </main>
   </div>
 </template>
+
 <style scoped>
 .pagina-campo {
   min-height: 100dvh;
@@ -335,6 +336,7 @@ const finalizarRegistro = async () => {
   flex: 1;
   display: flex;
   flex-direction: column;
+  align-items: center;
 }
 
 .cartao-conteudo {
@@ -612,6 +614,7 @@ const finalizarRegistro = async () => {
   }
 
   .conteudo-wrapper {
+    justify-content: center;
     padding: 28px 20px 40px;
   }
 
@@ -620,6 +623,7 @@ const finalizarRegistro = async () => {
     border-radius: 16px;
     padding: 28px 32px;
     box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    margin: 0;
     flex: initial;
   }
 

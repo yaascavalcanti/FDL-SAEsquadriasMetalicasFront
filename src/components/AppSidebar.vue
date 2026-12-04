@@ -11,7 +11,7 @@
         class="nav-item"
         :class="{ active: isRotaInicio }"
         title="Inicio"
-        @click="irPara('/')"
+        @click="irPara('/inicio')"
       >
         <Home :size="20" class="nav-icon" />
         <span class="nav-label">Inicio</span>
@@ -53,9 +53,9 @@
       <button
         type="button"
         class="nav-item"
-        :class="{ active: isRotaAtiva('/equipe-externa') }"
+        :class="{ active: isRotaAtiva('/registro-campo') }"
         title="Equipe externa"
-        @click="irPara('/equipe-externa')"
+        @click="irPara('/registro-campo')"
       >
         <Users :size="20" class="nav-icon" />
         <span class="nav-label">Equipe externa</span>
@@ -97,7 +97,7 @@ const isRotaObras = computed(() => {
 })
 
 const irPara = (rota: string) => {
-  const existe = router.getRoutes().some((r) => r.path === rota)
+  const existe = router.getRoutes().some((r) => r.path === rota || r.path.startsWith(`${rota}/`))
   if (existe) {
     router.push(rota)
   } else {
