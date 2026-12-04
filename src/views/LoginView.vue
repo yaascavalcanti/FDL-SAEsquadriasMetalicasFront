@@ -28,7 +28,7 @@
           <p>Informe seus dados para continuar.</p>
         </div>
 
-        <form @submit.prevent="fazerLogin">
+        <form @submit.prevent="fazerLogin" autocomplete="off">
           <!-- CAMPO E-MAIL -->
           <div class="campo">
             <svg
@@ -48,6 +48,7 @@
               v-model.trim="email"
               type="email"
               placeholder="Insira seu Email"
+              autocomplete="off"
               required
             />
           </div>
@@ -71,6 +72,7 @@
               v-model="senha"
               type="password"
               placeholder="Senha"
+              autocomplete="new-password"
               required
             />
           </div>
@@ -90,20 +92,19 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
-// Caso você use Vue Router, descomente as duas linhas abaixo:
-// import { useRouter } from 'vue-router'
-// const router = useRouter()
+import { useRouter } from 'vue-router'
 
-// Importação das imagens (verifique se os nomes dos arquivos batem com os da sua pasta src)
-import imagemFundo from './assets/imagelogin.png'
-import logoTitulo from './logotitulo.png'
+import imagemFundo from '../assets/imagelogin.png'
+import logoTitulo from '../logotitulo.png'
+
+const router = useRouter()
 
 const email = ref('')
 const senha = ref('')
 const mensagem = ref('')
-const tipoMensagem = ref('erro')
+const tipoMensagem = ref<'erro' | 'sucesso'>('erro')
 const carregando = ref(false)
 
 const fazerLogin = async () => {
@@ -118,56 +119,68 @@ const fazerLogin = async () => {
   carregando.value = true
 
   try {
-    // Simulação de requisição de login (substitua pela sua API ou lógica real)
-    await new Promise((resolve) => setTimeout(resolve, 1000))
+    const resposta = await fetch('http://localhost:5006/auth/login', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        email: email.value,
+        senha: senha.value,
+      }),
+    })
 
-    // Exemplo de validação simples:
-    if (email.value === 'admin@sa.com' && senha.value === '123456') {
+    const texto = await resposta.text()
+    let dados: any = {}
+    try {
+      dados = texto ? JSON.parse(texto) : {}
+    } catch {
+      dados = { message: texto }
+    }
+
+    if (resposta.ok) {
+      const token = dados.token || dados.accessToken
+      if (token) {
+        localStorage.setItem('token', token)
+      }
+      if (dados.usuario || dados.id) {
+        localStorage.setItem('usuario', JSON.stringify(dados.usuario || dados))
+      }
+
       tipoMensagem.value = 'sucesso'
       mensagem.value = 'Login realizado com sucesso! Redirecionando...'
-      // router.push('/dashboard')
+
+      setTimeout(() => {
+        router.push('/inicio')
+      }, 600)
     } else {
       tipoMensagem.value = 'erro'
-      mensagem.value = 'E-mail ou senha incorretos.'
+      mensagem.value = dados.message || dados.mensagem || 'E-mail ou senha incorretos.'
     }
   } catch (error) {
+    console.error('Erro na requisição:', error)
     tipoMensagem.value = 'erro'
-    mensagem.value = 'Erro ao conectar com o servidor. Tente novamente.'
+    mensagem.value = 'Erro ao conectar com o servidor. Verifique o console (F12).'
   } finally {
     carregando.value = false
   }
 }
 </script>
 
-<style>
-/* Reset global e fontes do protótipo */
+<style scoped>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap');
 
-*,
-*::before,
-*::after {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-html,
-body,
-#app {
-  width: 100%;
-  min-height: 100vh;
-  background-color: #050d21;
-  font-family: 'Inter', sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-</style>
-
-<style scoped>
 .pagina {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
   display: flex;
   width: 100%;
   min-height: 100vh;
+  overflow-y: auto;
   background-color: #050d21;
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 /* =========================================
@@ -263,9 +276,7 @@ body,
   font-size: 0.9rem;
 }
 
-/* =========================================
-   CAMPOS DE INPUT
-========================================= */
+
 .campo {
   display: flex;
   align-items: center;
@@ -295,7 +306,8 @@ body,
   border: none;
   outline: none;
   color: #ffffff;
-  font-size: 0.92rem;
+  font-size: 0.92rem !important;
+  font-family: 'Inter', sans-serif !important;
   width: 100%;
 }
 
@@ -303,9 +315,18 @@ body,
   color: #9ca3af;
 }
 
-/* =========================================
-   BOTÃO ENTRAR
-========================================= */
+.campo input:-webkit-autofill,
+.campo input:-webkit-autofill:hover,
+.campo input:-webkit-autofill:focus,
+.campo input:-webkit-autofill:active {
+  -webkit-text-fill-color: #ffffff !important;
+  -webkit-box-shadow: 0 0 0px 1000px #3b4254 inset !important;
+  font-size: 0.92rem !important;
+  font-family: 'Inter', sans-serif !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+
 .botao-entrar {
   width: 100%;
   height: 50px;
@@ -333,9 +354,7 @@ body,
   cursor: not-allowed;
 }
 
-/* =========================================
-   MENSAGENS DE ERRO / SUCESSO
-========================================= */
+
 .mensagem {
   margin-top: 16px;
   text-align: center;
@@ -351,9 +370,7 @@ body,
   color: #4ade80;
 }
 
-/* =========================================
-   RESPONSIVIDADE (TABLET E CELULAR)
-========================================= */
+
 @media (max-width: 900px) {
   .pagina {
     flex-direction: column;
