@@ -9,7 +9,6 @@ import RelatoriosView from '@/views/RelatoriosView.vue'
 import RegistroCampoView from '@/views/RegistroCampoView.vue'
 import PendenciasView from '@/views/PendenciasView.vue'
 import CadastroGeralView from '@/views/CadastroGeralView.vue'
-import AcompanhamentoObraView from '@/views/AcompanhamentoObraView.vue'
 
 export type PerfilUsuario = 'ADM' | 'VENDEDOR' | 'CLIENTE' | 'EQUIPE_EXTERNA'
 
@@ -58,12 +57,6 @@ const router = createRouter({
       meta: { roles: ['ADM', 'VENDEDOR'] },
     },
     {
-      path: '/acompanhamento-obra/:id?',
-      name: 'acompanhamento-obra',
-      component: AcompanhamentoObraView,
-      meta: { roles: ['ADM', 'VENDEDOR', 'EQUIPE_EXTERNA', 'CLIENTE'] },
-    },
-    {
       path: '/cadastro-obras',
       name: 'cadastro-obras',
       component: CadastroObrasView,
@@ -105,14 +98,21 @@ const router = createRouter({
       component: CadastroGeralView,
       meta: { roles: ['ADM', 'VENDEDOR'] },
     },
+    {
+      path: '/:pathMatch(.*)*',
+      redirect: '/',
+    },
   ],
 })
 
 router.beforeEach((to, _from, next) => {
   const token = localStorage.getItem('token')
-  const userRole = localStorage.getItem('userRole') as PerfilUsuario | null
+  const userRole = (localStorage.getItem('userRole') || '').toUpperCase() as PerfilUsuario | ''
 
   if (to.meta.public) {
+    if (token && userRole && HOME_POR_PERFIL[userRole]) {
+      return next(HOME_POR_PERFIL[userRole])
+    }
     return next()
   }
 

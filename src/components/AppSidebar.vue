@@ -156,12 +156,11 @@ const isRotaObras = computed(() => {
   )
 })
 
-const irPara = (rota: string) => {
-  const existe = router.getRoutes().some((r) => r.path === rota || r.path.startsWith(`${rota}/`))
-  if (existe) {
-    router.push(rota)
-  } else {
-    router.push('/obras')
+const irPara = async (rota: string) => {
+  try {
+    await router.push(rota)
+  } catch (erro) {
+    console.error('Erro ao navegar para:', rota, erro)
   }
 }
 
