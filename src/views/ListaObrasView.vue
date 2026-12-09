@@ -1,8 +1,9 @@
 <template>
   <div class="app-container">
-
     <main class="main-content">
-      <h1 class="page-title">Obras</h1>
+      <h1 class="page-title">
+        {{ isEquipeExterna ? 'Minhas Obras' : 'Obras' }}
+      </h1>
 
       <div class="toolbar">
         <div class="search-box">
@@ -74,7 +75,7 @@
                     v-if="obra.status !== 'Finalizado'"
                     type="button"
                     class="btn-eye"
-                    title="Visualizar detalhes da obra"
+                    :title="isEquipeExterna ? 'Abrir registro de campo' : 'Visualizar detalhes da obra'"
                     @click="visualizarObra(obra)"
                   >
                     <Eye :size="18" />
@@ -83,14 +84,21 @@
               </tr>
 
               <tr v-if="!carregando && obrasFiltradas.length === 0">
-                <td colspan="7" class="empty-row">Nenhuma obra encontrada.</td>
+                <td colspan="7" class="empty-row">
+                  {{
+                    isEquipeExterna
+                      ? 'Nenhuma obra vinculada à sua equipe.'
+                      : 'Nenhuma obra encontrada.'
+                  }}
+                </td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      <div class="page-footer">
+      <!-- Apenas ADM e VENDEDOR veem o botão de cadastrar obras -->
+      <div v-if="podeGerenciarObras" class="page-footer">
         <button type="button" class="btn-cadastro-obras" @click="irPara('/cadastro-obras')">
           Cadastro de Obras
         </button>
@@ -100,7 +108,6 @@
 </template>
 
 <script setup lang="ts">
-import AppSidebar from '@/components/AppSidebar.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { Search, Filter, Eye } from 'lucide-vue-next'
@@ -111,6 +118,19 @@ const STORAGE_OBRAS_EDITADAS_KEY = 'sa_esquadrias_obras_editadas'
 
 const router = useRouter()
 
+// Dados do usuário logado
+const userRole = (localStorage.getItem('userRole') || '').toUpperCase()
+const usuarioLogado = (() => {
+  try {
+    return JSON.parse(localStorage.getItem('usuario') || '{}')
+  } catch {
+    return {}
+  }
+})()
+
+const isEquipeExterna = computed(() => userRole === 'EQUIPE_EXTERNA')
+const podeGerenciarObras = computed(() => ['ADM', 'VENDEDOR'].includes(userRole))
+
 interface ObraListagem {
   id: number | string
   numeroProjeto: string
@@ -119,6 +139,8 @@ interface ObraListagem {
   vendedor: string
   status: string
   prazo: string
+  equipeId?: number | string | null
+  equipeNome?: string
 }
 
 const termoBusca = ref('')
@@ -126,7 +148,6 @@ const statusFiltro = ref('')
 const mostrarFiltroStatus = ref(false)
 const carregando = ref(false)
 
-// Lista inicializada vazia (sem dados de exemplo)
 const obras = ref<ObraListagem[]>([])
 
 const irPara = (rota: string) => {
@@ -142,12 +163,32 @@ const obterIdsInativos = (): string[] => {
   }
 }
 
+const pertenceAEquipeLogada = (obra: ObraListagem): boolean => {
+  const idUsuario = usuarioLogado?.id
+  const nomeUsuario = (usuarioLogado?.nome || '').toString().trim().toLowerCase()
+
+  const batePorId =
+    idUsuario != null &&
+    obra.equipeId != null &&
+    String(obra.equipeId) === String(idUsuario)
+
+  const batePorNome =
+    nomeUsuario !== '' &&
+    (obra.equipeNome || '').toString().trim().toLowerCase() === nomeUsuario
+
+  return batePorId || batePorNome
+}
+
 const obrasFiltradas = computed(() => {
   const termo = termoBusca.value.trim().toLowerCase()
   const inativos = obterIdsInativos()
 
   return obras.value.filter((obra) => {
     const estaAtiva = !inativos.includes(String(obra.id))
+
+    // ADM e VENDEDOR veem tudo; EQUIPE_EXTERNA vê apenas as obras da sua equipe
+    const batePermissao = !isEquipeExterna.value || pertenceAEquipeLogada(obra)
+
     const bateStatus = !statusFiltro.value || obra.status === statusFiltro.value
     const bateBusca =
       !termo ||
@@ -156,7 +197,7 @@ const obrasFiltradas = computed(() => {
       obra.endereco.toLowerCase().includes(termo) ||
       obra.vendedor.toLowerCase().includes(termo)
 
-    return estaAtiva && bateStatus && bateBusca
+    return estaAtiva && batePermissao && bateStatus && bateBusca
   })
 })
 
@@ -177,7 +218,11 @@ const classeStatus = (status: string) => {
 }
 
 const visualizarObra = (obra: ObraListagem) => {
-  router.push(`/obras/${obra.id}`)
+  if (isEquipeExterna.value) {
+    router.push(`/registro-campo/${obra.id}`)
+    return
+  }
+  router.push(`/detalhe-obra/${obra.id}`)
 }
 
 onMounted(async () => {
@@ -197,6 +242,13 @@ onMounted(async () => {
             vendedor: item.vendedor?.nome ?? item.vendedorNome ?? '-',
             status: item.status ?? 'Andamento',
             prazo: item.prazo ?? '-',
+            equipeId: item.equipeId ?? item.equipe?.id ?? item.usuarioEquipeId ?? null,
+            equipeNome:
+              item.equipe?.nome ??
+              item.equipeNome ??
+              item.equipeResponsavel ??
+              item.equipe ??
+              '',
           }))
       }
     }
@@ -222,6 +274,8 @@ onMounted(async () => {
           vendedor: ed.vendedor ?? item.vendedor,
           status: ed.status ?? item.status,
           prazo: ed.prazo ?? item.prazo,
+          equipeId: ed.equipeId ?? item.equipeId,
+          equipeNome: ed.equipeNome ?? ed.equipe ?? item.equipeNome,
         }
       })
     }
