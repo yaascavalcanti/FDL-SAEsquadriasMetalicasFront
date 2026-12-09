@@ -24,7 +24,6 @@
         v-if="isGestao"
         type="button"
         class="nav-item"
-<<<<<<< HEAD
         :class="{ active: isRotaAtiva('/projetos') }"
         title="Projetos"
         @click="irPara('/projetos')"
@@ -37,8 +36,6 @@
       <button
         type="button"
         class="nav-item"
-=======
->>>>>>> 0720f2d1e8fa733597e5b62ce0435683a4a4a6f6
         :class="{ active: isRotaObras }"
         title="Obras"
         @click="irPara('/obras')"
@@ -84,17 +81,6 @@
         <FileText :size="20" class="nav-icon" />
         <span class="nav-label">Relatórios</span>
       </button>
-
-      <button
-        type="button"
-        class="nav-item"
-        :class="{ active: isRotaAtiva('/cadastro-geral') }"
-        title="Cadastro"
-        @click="irPara('/cadastro-geral')"
-      >
-        <UserPlus :size="20" class="nav-icon" />
-        <span class="nav-label">Cadastro</span>
-      </button>
     </nav>
 
     <div class="sidebar-footer">
@@ -114,12 +100,11 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Home, Wrench, ClipboardList, Users, FileText, UserPlus, LogOut } from 'lucide-vue-next'
+import { Home, Calendar, Wrench, ClipboardList, Users, FileText, LogOut } from 'lucide-vue-next'
 
 const route = useRoute()
 const router = useRouter()
 
-// Lê o perfil e atualiza sempre que houver troca de rota (ex: logo após o login)
 const userRole = ref((localStorage.getItem('userRole') || '').toUpperCase())
 
 watch(
