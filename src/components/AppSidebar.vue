@@ -60,6 +60,17 @@
         <FileText :size="20" class="nav-icon" />
         <span class="nav-label">Relatórios</span>
       </button>
+
+      <button
+        type="button"
+        class="nav-item"
+        :class="{ active: isRotaAtiva('/cadastro-geral') }"
+        title="Cadastro"
+        @click="irPara('/cadastro-geral')"
+      >
+        <UserPlus :size="20" class="nav-icon" />
+        <span class="nav-label">Cadastro</span>
+      </button>
     </nav>
 
     <div class="sidebar-footer">
@@ -79,7 +90,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Home, Wrench, ClipboardList, Users, FileText, LogOut } from 'lucide-vue-next'
+import { Home, Wrench, ClipboardList, Users, FileText, UserPlus, LogOut } from 'lucide-vue-next'
 
 const route = useRoute()
 const router = useRouter()
@@ -291,5 +302,4 @@ const deslogar = () => {
     padding: 10px;
   }
 }
-
 </style>

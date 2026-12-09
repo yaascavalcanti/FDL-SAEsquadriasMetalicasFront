@@ -6,6 +6,7 @@ import ListaObrasView from '@/views/ListaObrasView.vue'
 import DetalheObraView from '@/views/DetalheObraView.vue'
 import RelatoriosView from '@/views/RelatoriosView.vue'
 import PendenciasView from '@/views/PendenciasView.vue'
+import CadastroGeralView from '../views/CadastroGeralView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -49,6 +50,11 @@ const router = createRouter({
       name: 'pendencias',
       component: PendenciasView,
     },
+    {
+      path: '/cadastro-geral',
+      name: 'cadastro-geral',
+      component: CadastroGeralView
+    }
   ],
 })
 
