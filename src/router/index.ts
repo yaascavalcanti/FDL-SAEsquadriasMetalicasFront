@@ -120,6 +120,7 @@ router.beforeEach((to, _from, next) => {
     if (to.path === destino || !router.resolve(destino).matched.length) {
       return next('/')
     }
+    
 
     return next(destino)
   }

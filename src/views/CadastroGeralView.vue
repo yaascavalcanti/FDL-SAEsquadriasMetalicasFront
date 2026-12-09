@@ -11,6 +11,7 @@
               <h2 class="section-title active-underline">Tipo de Cadastro</h2>
               <div class="section-line"></div>
             </div>
+            
 
             <div class="grid-row-3">
               <div class="form-group">

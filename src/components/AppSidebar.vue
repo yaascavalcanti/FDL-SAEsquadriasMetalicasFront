@@ -302,6 +302,7 @@ const deslogar = () => {
   .nav-label {
     display: none;
   }
+  
 
   .sidebar-nav {
     flex-direction: row;
