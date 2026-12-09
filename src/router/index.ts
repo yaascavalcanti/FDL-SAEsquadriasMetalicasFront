@@ -9,6 +9,7 @@ import RelatoriosView from '@/views/RelatoriosView.vue'
 import RegistroCampoView from '@/views/RegistroCampoView.vue'
 import PendenciasView from '@/views/PendenciasView.vue'
 import CadastroGeralView from '@/views/CadastroGeralView.vue'
+import AcompanhamentoObraView from '@/views/AcompanhamentoObraView.vue'
 
 export type PerfilUsuario = 'ADM' | 'VENDEDOR' | 'CLIENTE' | 'EQUIPE_EXTERNA'
 
@@ -16,7 +17,7 @@ export const HOME_POR_PERFIL: Record<PerfilUsuario, string> = {
   ADM: '/inicio',
   VENDEDOR: '/inicio',
   EQUIPE_EXTERNA: '/obras',
-  CLIENTE: '/andamento-obra', // Rota futura
+  CLIENTE: '/acompanhamento-obra',
 }
 
 const router = createRouter({
@@ -55,6 +56,12 @@ const router = createRouter({
       name: 'detalhe-obra',
       component: DetalheObraView,
       meta: { roles: ['ADM', 'VENDEDOR'] },
+    },
+    {
+      path: '/acompanhamento-obra/:id?',
+      name: 'acompanhamento-obra',
+      component: AcompanhamentoObraView,
+      meta: { roles: ['ADM', 'VENDEDOR', 'EQUIPE_EXTERNA', 'CLIENTE'] },
     },
     {
       path: '/cadastro-obras',
@@ -120,7 +127,6 @@ router.beforeEach((to, _from, next) => {
     if (to.path === destino || !router.resolve(destino).matched.length) {
       return next('/')
     }
-    
 
     return next(destino)
   }

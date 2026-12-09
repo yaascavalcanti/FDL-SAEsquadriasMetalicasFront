@@ -42,6 +42,17 @@
       </button>
 
       <button
+        type="button"
+        class="nav-item"
+        :class="{ active: isRotaAtiva('/acompanhamento-obra') }"
+        title="Acompanhamento de Obra"
+        @click="irPara('/acompanhamento-obra')"
+      >
+        <Activity :size="20" class="nav-icon" />
+        <span class="nav-label">Acompanhamento</span>
+      </button>
+
+      <button
         v-if="isGestao"
         type="button"
         class="nav-item"
@@ -106,7 +117,17 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Home, Calendar, Wrench, ClipboardList, Users, UserPlus, FileText, LogOut } from 'lucide-vue-next'
+import {
+  Home,
+  Calendar,
+  Wrench,
+  Activity,
+  ClipboardList,
+  Users,
+  UserPlus,
+  FileText,
+  LogOut
+} from 'lucide-vue-next'
 
 const route = useRoute()
 const router = useRouter()
@@ -219,7 +240,7 @@ const deslogar = () => {
 .sidebar-nav {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
   width: 100%;
 }
 
