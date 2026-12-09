@@ -6,7 +6,7 @@
     </div>
 
     <nav class="sidebar-nav">
-      <!-- EXCLUSIVO PARA CLIENTE -->
+      <!-- Aparece apenas para CLIENTE -->
       <button
         v-if="isCliente"
         type="button"
@@ -15,11 +15,10 @@
         title="Acompanhamento de Obra"
         @click="irPara('/acompanhamento-obra')"
       >
-        <HardHat :size="20" class="nav-icon" />
-        <span class="nav-label">Acompanhamento de Obra</span>
+        <Eye :size="20" class="nav-icon" />
+        <span class="nav-label">Acompanhamento</span>
       </button>
 
-      <!-- APENAS ADM E VENDEDOR -->
       <button
         v-if="isGestao"
         type="button"
@@ -32,7 +31,6 @@
         <span class="nav-label">Inicio</span>
       </button>
 
-      <!-- APENAS ADM E VENDEDOR -->
       <button
         v-if="isGestao"
         type="button"
@@ -45,7 +43,6 @@
         <span class="nav-label">Projetos</span>
       </button>
 
-      <!-- ADM, VENDEDOR E EQUIPE_EXTERNA (Oculto para CLIENTE) -->
       <button
         v-if="!isCliente"
         type="button"
@@ -58,7 +55,6 @@
         <span class="nav-label">Obras</span>
       </button>
 
-      <!-- APENAS ADM E VENDEDOR -->
       <button
         v-if="isGestao"
         type="button"
@@ -71,7 +67,6 @@
         <span class="nav-label">Pendências</span>
       </button>
 
-      <!-- ADM, VENDEDOR E EQUIPE_EXTERNA (Oculto para CLIENTE) -->
       <button
         v-if="!isCliente"
         type="button"
@@ -84,20 +79,18 @@
         <span class="nav-label">Equipe externa</span>
       </button>
 
-      <!-- APENAS ADM E VENDEDOR -->
       <button
         v-if="isGestao"
         type="button"
         class="nav-item"
         :class="{ active: isRotaAtiva('/cadastro-geral') }"
-        title="Cadastro Geral"
+        title="Cadastro"
         @click="irPara('/cadastro-geral')"
       >
-        <FolderPlus :size="20" class="nav-icon" />
-        <span class="nav-label">Cadastro Geral</span>
+        <UserPlus :size="20" class="nav-icon" />
+        <span class="nav-label">Cadastro</span>
       </button>
 
-      <!-- APENAS ADM E VENDEDOR -->
       <button
         v-if="isGestao"
         type="button"
@@ -128,27 +121,17 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import {
-  Home,
-  Calendar,
-  Wrench,
-  ClipboardList,
-  Users,
-  FileText,
-  FolderPlus,
-  HardHat,
-  LogOut,
-} from 'lucide-vue-next'
+import { Home, Calendar, Wrench, ClipboardList, Users, UserPlus, FileText, Eye, LogOut } from 'lucide-vue-next'
 
 const route = useRoute()
 const router = useRouter()
 
-const userRole = ref((localStorage.getItem('userRole') || '').toUpperCase())
+const userRole = ref((localStorage.getItem('userRole') || '').trim().toUpperCase())
 
 watch(
   () => route.path,
   () => {
-    userRole.value = (localStorage.getItem('userRole') || '').toUpperCase()
+    userRole.value = (localStorage.getItem('userRole') || '').trim().toUpperCase()
   }
 )
 
@@ -183,6 +166,7 @@ const deslogar = () => {
   localStorage.removeItem('userRole')
   sessionStorage.clear()
 
+  userRole.value = ''
   router.push('/')
 }
 </script>
@@ -199,7 +183,7 @@ const deslogar = () => {
   align-items: flex-start;
   padding: 24px 16px;
   flex-shrink: 0;
-  z-index: 30;
+  z-index: 100;
   overflow: hidden;
   transition:
     width 0.25s cubic-bezier(0.4, 0, 0.2, 1),
@@ -209,9 +193,9 @@ const deslogar = () => {
 }
 
 .sidebar:hover {
-  width: 255px;
-  min-width: 255px;
-  max-width: 255px;
+  width: 235px;
+  min-width: 235px;
+  max-width: 235px;
 }
 
 .logo-container {
@@ -334,7 +318,7 @@ const deslogar = () => {
     justify-content: space-around;
     padding: 0 12px;
     box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.15);
-    z-index: 40;
+    z-index: 100;
   }
 
   .logo-container,

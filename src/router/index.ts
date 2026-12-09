@@ -9,7 +9,7 @@ import RelatoriosView from '@/views/RelatoriosView.vue'
 import RegistroCampoView from '@/views/RegistroCampoView.vue'
 import PendenciasView from '@/views/PendenciasView.vue'
 import CadastroGeralView from '@/views/CadastroGeralView.vue'
-import AcompanhamentoObraView from '@/views/AcompanhamentoObraView.vue' // <-- 1. Importe a view
+import AcompanhamentoObraView from '@/views/AcompanhamentoObraView.vue'
 
 export type PerfilUsuario = 'ADM' | 'VENDEDOR' | 'CLIENTE' | 'EQUIPE_EXTERNA'
 
@@ -17,7 +17,7 @@ export const HOME_POR_PERFIL: Record<PerfilUsuario, string> = {
   ADM: '/inicio',
   VENDEDOR: '/inicio',
   EQUIPE_EXTERNA: '/obras',
-  CLIENTE: '/acompanhamento-obra', // <-- 2. Atualize a rota inicial do cliente
+  CLIENTE: '/acompanhamento-obra',
 }
 
 const router = createRouter({
@@ -99,30 +99,20 @@ const router = createRouter({
       component: CadastroGeralView,
       meta: { roles: ['ADM', 'VENDEDOR'] },
     },
-    // <-- 3. Nova rota exclusiva para o CLIENTE
     {
       path: '/acompanhamento-obra',
       name: 'acompanhamento-obra',
       component: AcompanhamentoObraView,
       meta: { roles: ['CLIENTE'] },
     },
-    // <-- 4. Redireciona qualquer URL digitada errada para o login (ou home do perfil)
-    {
-      path: '/:pathMatch(.*)*',
-      redirect: '/',
-    },
   ],
 })
 
 router.beforeEach((to, _from, next) => {
   const token = localStorage.getItem('token')
-  const userRole = (localStorage.getItem('userRole') || '').toUpperCase() as PerfilUsuario | ''
+  const userRole = (localStorage.getItem('userRole') || '').trim().toUpperCase() as PerfilUsuario | ''
 
   if (to.meta.public) {
-    // Se já estiver logado e tentar acessar o login, manda direto para a home do perfil
-    if (token && userRole && HOME_POR_PERFIL[userRole]) {
-      return next(HOME_POR_PERFIL[userRole])
-    }
     return next()
   }
 

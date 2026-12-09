@@ -152,19 +152,16 @@ const fazerLogin = async () => {
         usuarioObj?.perfil ||
         dados.perfil ||
         'VENDEDOR'
-      ).toUpperCase() as PerfilUsuario
+      )
+        .toString()
+        .trim()
+        .toUpperCase() as PerfilUsuario
 
       if (usuarioObj) {
         localStorage.setItem('usuario', JSON.stringify({ ...usuarioObj, perfil: perfilFinal }))
       }
 
       localStorage.setItem('userRole', perfilFinal)
-
-      if (perfilFinal === 'CLIENTE') {
-  tipoMensagem.value = 'sucesso'
-  mensagem.value = 'Login realizado!'
-  return
-}
 
       tipoMensagem.value = 'sucesso'
       mensagem.value = 'Login realizado com sucesso! Redirecionando...'
