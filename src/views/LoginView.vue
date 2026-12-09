@@ -161,10 +161,10 @@ const fazerLogin = async () => {
       localStorage.setItem('userRole', perfilFinal)
 
       if (perfilFinal === 'CLIENTE') {
-        tipoMensagem.value = 'sucesso'
-        mensagem.value = 'Login realizado! A tela de Andamento de Obra está em construção.'
-        return
-      }
+  tipoMensagem.value = 'sucesso'
+  mensagem.value = 'Login realizado!'
+  return
+}
 
       tipoMensagem.value = 'sucesso'
       mensagem.value = 'Login realizado com sucesso! Redirecionando...'

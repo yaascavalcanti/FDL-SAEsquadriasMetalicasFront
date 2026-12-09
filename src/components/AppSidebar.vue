@@ -6,6 +6,20 @@
     </div>
 
     <nav class="sidebar-nav">
+      <!-- EXCLUSIVO PARA CLIENTE -->
+      <button
+        v-if="isCliente"
+        type="button"
+        class="nav-item"
+        :class="{ active: isRotaAtiva('/acompanhamento-obra') }"
+        title="Acompanhamento de Obra"
+        @click="irPara('/acompanhamento-obra')"
+      >
+        <HardHat :size="20" class="nav-icon" />
+        <span class="nav-label">Acompanhamento de Obra</span>
+      </button>
+
+      <!-- APENAS ADM E VENDEDOR -->
       <button
         v-if="isGestao"
         type="button"
@@ -18,6 +32,7 @@
         <span class="nav-label">Inicio</span>
       </button>
 
+      <!-- APENAS ADM E VENDEDOR -->
       <button
         v-if="isGestao"
         type="button"
@@ -30,7 +45,9 @@
         <span class="nav-label">Projetos</span>
       </button>
 
+      <!-- ADM, VENDEDOR E EQUIPE_EXTERNA (Oculto para CLIENTE) -->
       <button
+        v-if="!isCliente"
         type="button"
         class="nav-item"
         :class="{ active: isRotaObras }"
@@ -41,6 +58,7 @@
         <span class="nav-label">Obras</span>
       </button>
 
+      <!-- APENAS ADM E VENDEDOR -->
       <button
         v-if="isGestao"
         type="button"
@@ -53,7 +71,9 @@
         <span class="nav-label">Pendências</span>
       </button>
 
+      <!-- ADM, VENDEDOR E EQUIPE_EXTERNA (Oculto para CLIENTE) -->
       <button
+        v-if="!isCliente"
         type="button"
         class="nav-item"
         :class="{ active: isRotaAtiva('/registro-campo') }"
@@ -64,18 +84,20 @@
         <span class="nav-label">Equipe externa</span>
       </button>
 
+      <!-- APENAS ADM E VENDEDOR -->
       <button
         v-if="isGestao"
         type="button"
         class="nav-item"
         :class="{ active: isRotaAtiva('/cadastro-geral') }"
-        title="Cadastro"
+        title="Cadastro Geral"
         @click="irPara('/cadastro-geral')"
       >
-        <UserPlus :size="20" class="nav-icon" />
-        <span class="nav-label">Cadastro</span>
+        <FolderPlus :size="20" class="nav-icon" />
+        <span class="nav-label">Cadastro Geral</span>
       </button>
 
+      <!-- APENAS ADM E VENDEDOR -->
       <button
         v-if="isGestao"
         type="button"
@@ -106,7 +128,17 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Home, Calendar, Wrench, ClipboardList, Users, UserPlus, FileText, LogOut } from 'lucide-vue-next'
+import {
+  Home,
+  Calendar,
+  Wrench,
+  ClipboardList,
+  Users,
+  FileText,
+  FolderPlus,
+  HardHat,
+  LogOut,
+} from 'lucide-vue-next'
 
 const route = useRoute()
 const router = useRouter()
@@ -121,6 +153,7 @@ watch(
 )
 
 const isGestao = computed(() => ['ADM', 'VENDEDOR'].includes(userRole.value))
+const isCliente = computed(() => userRole.value === 'CLIENTE')
 
 const isRotaInicio = computed(() => route.path.startsWith('/inicio'))
 
@@ -140,7 +173,7 @@ const irPara = (rota: string) => {
   if (existe) {
     router.push(rota)
   } else {
-    router.push('/obras')
+    router.push(isCliente.value ? '/acompanhamento-obra' : '/obras')
   }
 }
 
@@ -176,9 +209,9 @@ const deslogar = () => {
 }
 
 .sidebar:hover {
-  width: 235px;
-  min-width: 235px;
-  max-width: 235px;
+  width: 255px;
+  min-width: 255px;
+  max-width: 255px;
 }
 
 .logo-container {
