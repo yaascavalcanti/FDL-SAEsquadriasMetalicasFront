@@ -15,6 +15,7 @@ const etapas = [
     status: 'Concluído',
     tipo: 'concluido'
   },
+  
   {
     nome: 'Preparação dos produtos',
     status: 'em andamento',
