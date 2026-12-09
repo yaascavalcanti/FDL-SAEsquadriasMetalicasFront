@@ -7,6 +7,7 @@
 
     <nav class="sidebar-nav">
       <button
+        v-if="isGestao"
         type="button"
         class="nav-item"
         :class="{ active: isRotaInicio }"
@@ -15,6 +16,18 @@
       >
         <Home :size="20" class="nav-icon" />
         <span class="nav-label">Inicio</span>
+      </button>
+
+      <button
+        v-if="isGestao"
+        type="button"
+        class="nav-item"
+        :class="{ active: isRotaAtiva('/projetos') }"
+        title="Projetos"
+        @click="irPara('/projetos')"
+      >
+        <Calendar :size="20" class="nav-icon" />
+        <span class="nav-label">Projetos</span>
       </button>
 
       <button
@@ -29,6 +42,7 @@
       </button>
 
       <button
+        v-if="isGestao"
         type="button"
         class="nav-item"
         :class="{ active: isRotaAtiva('/pendencias') }"
@@ -51,6 +65,19 @@
       </button>
 
       <button
+        v-if="isGestao"
+        type="button"
+        class="nav-item"
+        :class="{ active: isRotaAtiva('/cadastro-geral') }"
+        title="Cadastro"
+        @click="irPara('/cadastro-geral')"
+      >
+        <UserPlus :size="20" class="nav-icon" />
+        <span class="nav-label">Cadastro</span>
+      </button>
+
+      <button
+        v-if="isGestao"
         type="button"
         class="nav-item"
         :class="{ active: isRotaAtiva('/relatorios') }"
@@ -77,12 +104,23 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Home, Wrench, ClipboardList, Users, FileText, LogOut } from 'lucide-vue-next'
+import { Home, Calendar, Wrench, ClipboardList, Users, UserPlus, FileText, LogOut } from 'lucide-vue-next'
 
 const route = useRoute()
 const router = useRouter()
+
+const userRole = ref((localStorage.getItem('userRole') || '').toUpperCase())
+
+watch(
+  () => route.path,
+  () => {
+    userRole.value = (localStorage.getItem('userRole') || '').toUpperCase()
+  }
+)
+
+const isGestao = computed(() => ['ADM', 'VENDEDOR'].includes(userRole.value))
 
 const isRotaInicio = computed(() => route.path.startsWith('/inicio'))
 
@@ -109,6 +147,7 @@ const irPara = (rota: string) => {
 const deslogar = () => {
   localStorage.removeItem('token')
   localStorage.removeItem('usuario')
+  localStorage.removeItem('userRole')
   sessionStorage.clear()
 
   router.push('/')
@@ -291,5 +330,4 @@ const deslogar = () => {
     padding: 10px;
   }
 }
-
 </style>
