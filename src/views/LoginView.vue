@@ -77,36 +77,6 @@
             />
           </div>
 
-          <!-- CAMPO PERFIL (SELECT) -->
-          <div class="campo campo-select">
-            <svg
-              class="icone"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-              <circle cx="9" cy="7" r="4"></circle>
-              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-            </svg>
-
-            <select
-              v-model="perfil"
-              required
-              :class="{ placeholder: !perfil }"
-            >
-              <option value="" disabled>Selecione seu perfil</option>
-              <option value="ADM">Administrador</option>
-              <option value="VENDEDOR">Vendedor</option>
-              <option value="EQUIPE_EXTERNA">Equipe Externa</option>
-              <option value="CLIENTE">Cliente</option>
-            </select>
-          </div>
-
           <!-- BOTÃO ENTRAR -->
           <button type="submit" class="botao-entrar" :disabled="carregando">
             {{ carregando ? 'Entrando...' : 'Entrar' }}
@@ -132,7 +102,6 @@ import logoTitulo from '../logotitulo.png'
 
 const router = useRouter()
 
-const perfil = ref<PerfilUsuario | ''>('')
 const email = ref('')
 const senha = ref('')
 const mensagem = ref('')
@@ -142,7 +111,7 @@ const carregando = ref(false)
 const fazerLogin = async () => {
   mensagem.value = ''
 
-  if (!perfil.value || !email.value || !senha.value) {
+  if (!email.value || !senha.value) {
     tipoMensagem.value = 'erro'
     mensagem.value = 'Por favor, preencha todos os campos.'
     return
@@ -159,8 +128,6 @@ const fazerLogin = async () => {
       body: JSON.stringify({
         email: email.value,
         senha: senha.value,
-        // Se escolher ADM na tela, consulta como VENDEDOR na API sem precisar mudar o back-end
-        perfil: perfil.value === 'ADM' ? 'VENDEDOR' : perfil.value,
       }),
     })
 
@@ -182,9 +149,9 @@ const fazerLogin = async () => {
       )
 
       const perfilFinal = (
-        perfil.value === 'ADM'
-          ? 'ADM'
-          : usuarioObj?.perfil || dados.perfil || perfil.value
+        usuarioObj?.perfil ||
+        dados.perfil ||
+        'VENDEDOR'
       ).toUpperCase() as PerfilUsuario
 
       if (usuarioObj) {
@@ -209,7 +176,7 @@ const fazerLogin = async () => {
       }, 600)
     } else {
       tipoMensagem.value = 'erro'
-      mensagem.value = dados.message || dados.mensagem || 'E-mail, senha ou perfil incorretos.'
+      mensagem.value = dados.message || dados.mensagem || 'E-mail ou senha incorretos.'
     }
   } catch (error) {
     console.error('Erro na requisição:', error)
@@ -349,8 +316,7 @@ const fazerLogin = async () => {
   flex-shrink: 0;
 }
 
-.campo input,
-.campo select {
+.campo input {
   background: transparent;
   border: none;
   outline: none;
@@ -358,19 +324,6 @@ const fazerLogin = async () => {
   font-size: 0.92rem !important;
   font-family: 'Inter', sans-serif !important;
   width: 100%;
-}
-
-.campo select {
-  cursor: pointer;
-}
-
-.campo select.placeholder {
-  color: #9ca3af;
-}
-
-.campo select option {
-  background-color: #151d30;
-  color: #ffffff;
 }
 
 .campo input::placeholder {
