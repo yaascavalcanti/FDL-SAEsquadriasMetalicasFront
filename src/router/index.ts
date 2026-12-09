@@ -1,13 +1,16 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import LoginView from '@/views/LoginView.vue'
+<<<<<<< HEAD
 import DashboardView from '@/views/DashboardView.vue'
+=======
+>>>>>>> 0720f2d1e8fa733597e5b62ce0435683a4a4a6f6
 import CadastroObrasView from '@/views/CadastroObrasView.vue'
 import CadastroProdutosView from '@/views/CadastroProdutosView.vue'
 import ListaObrasView from '@/views/ListaObrasView.vue'
 import DetalheObraView from '@/views/DetalheObraView.vue'
 import RelatoriosView from '@/views/RelatoriosView.vue'
-import RegistroCampoView from '@/views/RegistroCampoView.vue'
 import PendenciasView from '@/views/PendenciasView.vue'
+import CadastroGeralView from '../views/CadastroGeralView.vue'
 
 export type PerfilUsuario = 'ADM' | 'VENDEDOR' | 'CLIENTE' | 'EQUIPE_EXTERNA'
 
@@ -23,11 +26,16 @@ const router = createRouter({
   routes: [
     {
       path: '/',
+      redirect: '/obras',
+    },
+    {
+      path: '/login',
       name: 'login',
       component: LoginView,
       meta: { public: true },
     },
     {
+<<<<<<< HEAD
       path: '/inicio',
       name: 'dashboard',
       component: DashboardView,
@@ -38,6 +46,16 @@ const router = createRouter({
       name: 'obras',
       component: ListaObrasView,
       meta: { roles: ['ADM', 'VENDEDOR', 'EQUIPE_EXTERNA'] },
+=======
+      path: '/obras',
+      name: 'lista-obras',
+      component: ListaObrasView,
+    },
+    {
+      path: '/obras/:id',
+      name: 'detalhe-obra',
+      component: DetalheObraView,
+>>>>>>> 0720f2d1e8fa733597e5b62ce0435683a4a4a6f6
     },
     {
       path: '/cadastro-obras',
@@ -46,6 +64,7 @@ const router = createRouter({
       meta: { roles: ['ADM', 'VENDEDOR'] },
     },
     {
+<<<<<<< HEAD
       path: '/editar-obra/:id',
       name: 'editar-obra',
       component: CadastroObrasView,
@@ -58,6 +77,8 @@ const router = createRouter({
       meta: { roles: ['ADM', 'VENDEDOR'] },
     },
     {
+=======
+>>>>>>> 0720f2d1e8fa733597e5b62ce0435683a4a4a6f6
       path: '/cadastro-produtos',
       name: 'cadastro-produtos',
       component: CadastroProdutosView,
@@ -76,6 +97,7 @@ const router = createRouter({
       meta: { roles: ['ADM', 'VENDEDOR'] },
     },
     {
+<<<<<<< HEAD
       path: '/registro-campo/:id?',
       name: 'registro-campo',
       component: RegistroCampoView,
@@ -110,5 +132,13 @@ router.beforeEach((to, _from, next) => {
 
   return next()
 })
+=======
+      path: '/cadastro-geral',
+      name: 'cadastro-geral',
+      component: CadastroGeralView
+    }
+  ],
+})
+>>>>>>> 0720f2d1e8fa733597e5b62ce0435683a4a4a6f6
 
 export default router
