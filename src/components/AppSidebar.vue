@@ -6,7 +6,6 @@
     </div>
 
     <nav class="sidebar-nav">
-      <!-- Aparece apenas para ADM e VENDEDOR -->
       <button
         v-if="isGestao"
         type="button"
@@ -19,7 +18,6 @@
         <span class="nav-label">Inicio</span>
       </button>
 
-      <!-- Aparece apenas para ADM e VENDEDOR -->
       <button
         v-if="isGestao"
         type="button"
@@ -32,7 +30,6 @@
         <span class="nav-label">Projetos</span>
       </button>
 
-      <!-- Aparece para ADM, VENDEDOR e EQUIPE_EXTERNA -->
       <button
         type="button"
         class="nav-item"
@@ -44,7 +41,6 @@
         <span class="nav-label">Obras</span>
       </button>
 
-      <!-- Aparece apenas para ADM e VENDEDOR -->
       <button
         v-if="isGestao"
         type="button"
@@ -57,7 +53,6 @@
         <span class="nav-label">Pendências</span>
       </button>
 
-      <!-- Aparece para ADM, VENDEDOR e EQUIPE_EXTERNA -->
       <button
         type="button"
         class="nav-item"
@@ -69,7 +64,18 @@
         <span class="nav-label">Equipe externa</span>
       </button>
 
-      <!-- Aparece apenas para ADM e VENDEDOR -->
+      <button
+        v-if="isGestao"
+        type="button"
+        class="nav-item"
+        :class="{ active: isRotaAtiva('/cadastro-geral') }"
+        title="Cadastro"
+        @click="irPara('/cadastro-geral')"
+      >
+        <UserPlus :size="20" class="nav-icon" />
+        <span class="nav-label">Cadastro</span>
+      </button>
+
       <button
         v-if="isGestao"
         type="button"
@@ -100,7 +106,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Home, Calendar, Wrench, ClipboardList, Users, FileText, LogOut } from 'lucide-vue-next'
+import { Home, Calendar, Wrench, ClipboardList, Users, UserPlus, FileText, LogOut } from 'lucide-vue-next'
 
 const route = useRoute()
 const router = useRouter()
@@ -302,7 +308,6 @@ const deslogar = () => {
   .nav-label {
     display: none;
   }
-  
 
   .sidebar-nav {
     flex-direction: row;
