@@ -112,6 +112,7 @@ const salvarVendedor = async () => {
       }),
     })
 
+    
     if (!response.ok) {
       const erroTexto = await response.text()
       throw new Error(erroTexto || `Erro HTTP: ${response.status}`)

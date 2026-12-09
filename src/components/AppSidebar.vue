@@ -6,18 +6,22 @@
     </div>
 
     <nav class="sidebar-nav">
+      <!-- Aparece apenas para ADM e VENDEDOR -->
       <button
+        v-if="isGestao"
         type="button"
         class="nav-item"
-        :class="{ active: isRotaAtiva('/inicio') }"
+        :class="{ active: isRotaInicio }"
         title="Inicio"
-        @click="irPara('/')"
+        @click="irPara('/inicio')"
       >
         <Home :size="20" class="nav-icon" />
         <span class="nav-label">Inicio</span>
       </button>
 
+      <!-- Aparece apenas para ADM e VENDEDOR -->
       <button
+        v-if="isGestao"
         type="button"
         class="nav-item"
         :class="{ active: isRotaAtiva('/projetos') }"
@@ -28,6 +32,7 @@
         <span class="nav-label">Projetos</span>
       </button>
 
+      <!-- Aparece para ADM, VENDEDOR e EQUIPE_EXTERNA -->
       <button
         type="button"
         class="nav-item"
@@ -39,7 +44,9 @@
         <span class="nav-label">Obras</span>
       </button>
 
+      <!-- Aparece apenas para ADM e VENDEDOR -->
       <button
+        v-if="isGestao"
         type="button"
         class="nav-item"
         :class="{ active: isRotaAtiva('/pendencias') }"
@@ -50,18 +57,21 @@
         <span class="nav-label">Pendências</span>
       </button>
 
+      <!-- Aparece para ADM, VENDEDOR e EQUIPE_EXTERNA -->
       <button
         type="button"
         class="nav-item"
-        :class="{ active: isRotaAtiva('/equipe-externa') }"
+        :class="{ active: isRotaAtiva('/registro-campo') }"
         title="Equipe externa"
-        @click="irPara('/equipe-externa')"
+        @click="irPara('/registro-campo')"
       >
         <Users :size="20" class="nav-icon" />
         <span class="nav-label">Equipe externa</span>
       </button>
 
+      <!-- Aparece apenas para ADM e VENDEDOR -->
       <button
+        v-if="isGestao"
         type="button"
         class="nav-item"
         :class="{ active: isRotaAtiva('/relatorios') }"
@@ -72,16 +82,41 @@
         <span class="nav-label">Relatórios</span>
       </button>
     </nav>
+
+    <div class="sidebar-footer">
+      <button
+        type="button"
+        class="nav-item btn-logout"
+        title="Sair"
+        @click="deslogar"
+      >
+        <LogOut :size="20" class="nav-icon" />
+        <span class="nav-label">Sair</span>
+      </button>
+    </div>
   </aside>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Home, Calendar, Wrench, ClipboardList, Users, FileText } from 'lucide-vue-next'
+import { Home, Calendar, Wrench, ClipboardList, Users, FileText, LogOut } from 'lucide-vue-next'
 
 const route = useRoute()
 const router = useRouter()
+
+const userRole = ref((localStorage.getItem('userRole') || '').toUpperCase())
+
+watch(
+  () => route.path,
+  () => {
+    userRole.value = (localStorage.getItem('userRole') || '').toUpperCase()
+  }
+)
+
+const isGestao = computed(() => ['ADM', 'VENDEDOR'].includes(userRole.value))
+
+const isRotaInicio = computed(() => route.path.startsWith('/inicio'))
 
 const isRotaAtiva = (prefixo: string) => route.path.startsWith(prefixo)
 
@@ -95,26 +130,30 @@ const isRotaObras = computed(() => {
 })
 
 const irPara = (rota: string) => {
-  if (rota === '/' || isRotaObrasRoute(rota)) {
+  const existe = router.getRoutes().some((r) => r.path === rota || r.path.startsWith(`${rota}/`))
+  if (existe) {
     router.push(rota)
   } else {
-    // Caso a rota futura ainda não tenha sido criada no router, evita quebrar a navegação
-    const existe = router.getRoutes().some((r) => r.path === rota)
-    if (existe) {
-      router.push(rota)
-    } else {
-      router.push('/obras')
-    }
+    router.push('/obras')
   }
 }
 
-const isRotaObrasRoute = (rota: string) =>
-  rota === '/obras' || rota === '/cadastro-obras' || rota === '/cadastro-produtos'
+const deslogar = () => {
+  localStorage.removeItem('token')
+  localStorage.removeItem('usuario')
+  localStorage.removeItem('userRole')
+  sessionStorage.clear()
+
+  router.push('/')
+}
 </script>
 
 <style scoped>
 .sidebar {
   width: 84px;
+  min-width: 84px;
+  max-width: 84px;
+  height: 100vh;
   background-color: #071126;
   display: flex;
   flex-direction: column;
@@ -123,12 +162,17 @@ const isRotaObrasRoute = (rota: string) =>
   flex-shrink: 0;
   z-index: 30;
   overflow: hidden;
-  transition: width 0.25s ease;
+  transition:
+    width 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    min-width 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    max-width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 2px 0 12px rgba(7, 17, 38, 0.14);
 }
 
 .sidebar:hover {
   width: 235px;
+  min-width: 235px;
+  max-width: 235px;
 }
 
 .logo-container {
@@ -173,6 +217,13 @@ const isRotaObrasRoute = (rota: string) =>
   width: 100%;
 }
 
+.sidebar-footer {
+  margin-top: auto;
+  width: 100%;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
 .nav-item {
   width: 100%;
   background: transparent;
@@ -181,7 +232,9 @@ const isRotaObrasRoute = (rota: string) =>
   cursor: pointer;
   padding: 11px 16px;
   border-radius: 8px;
-  transition: all 0.2s;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -216,7 +269,16 @@ const isRotaObrasRoute = (rota: string) =>
   background-color: rgba(255, 255, 255, 0.08);
 }
 
-/* Responsividade Mobile: barra inferior fixa sem expansão lateral */
+.btn-logout:hover {
+  color: #fca5a5;
+  background-color: rgba(239, 68, 68, 0.14);
+}
+
+.btn-logout:hover .nav-label {
+  color: #fca5a5;
+}
+
+/* Responsividade Mobile: barra inferior fixa */
 @media (max-width: 768px) {
   .sidebar,
   .sidebar:hover {
@@ -225,6 +287,8 @@ const isRotaObrasRoute = (rota: string) =>
     left: 0;
     right: 0;
     width: 100%;
+    min-width: 100%;
+    max-width: 100%;
     height: 60px;
     flex-direction: row;
     align-items: center;
@@ -243,6 +307,15 @@ const isRotaObrasRoute = (rota: string) =>
     flex-direction: row;
     justify-content: space-around;
     gap: 4px;
+    width: auto;
+    flex: 1;
+  }
+
+  .sidebar-footer {
+    margin-top: 0;
+    width: auto;
+    padding-top: 0;
+    border-top: none;
   }
 
   .nav-item {

@@ -95,6 +95,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { HOME_POR_PERFIL, type PerfilUsuario } from '@/router'
 
 import imagemFundo from '../assets/imagelogin.png'
 import logoTitulo from '../logotitulo.png'
@@ -139,19 +140,39 @@ const fazerLogin = async () => {
     }
 
     if (resposta.ok) {
-      const token = dados.token || dados.accessToken
-      if (token) {
-        localStorage.setItem('token', token)
+      const usuarioObj = dados.usuario || dados
+      const tokenApi = dados.token || dados.accessToken || usuarioObj?.token
+
+      localStorage.setItem(
+        'token',
+        tokenApi && String(tokenApi).trim() !== '' ? String(tokenApi) : 'sessao-autenticada'
+      )
+
+      const perfilFinal = (
+        usuarioObj?.perfil ||
+        dados.perfil ||
+        'VENDEDOR'
+      ).toUpperCase() as PerfilUsuario
+
+      if (usuarioObj) {
+        localStorage.setItem('usuario', JSON.stringify({ ...usuarioObj, perfil: perfilFinal }))
       }
-      if (dados.usuario || dados.id) {
-        localStorage.setItem('usuario', JSON.stringify(dados.usuario || dados))
+
+      localStorage.setItem('userRole', perfilFinal)
+
+      if (perfilFinal === 'CLIENTE') {
+        tipoMensagem.value = 'sucesso'
+        mensagem.value = 'Login realizado! A tela de Andamento de Obra está em construção.'
+        return
       }
 
       tipoMensagem.value = 'sucesso'
       mensagem.value = 'Login realizado com sucesso! Redirecionando...'
 
+      const rotaDestino = HOME_POR_PERFIL[perfilFinal] || '/inicio'
+
       setTimeout(() => {
-        router.push('/cadastro-obras')
+        router.push(rotaDestino)
       }, 600)
     } else {
       tipoMensagem.value = 'erro'
@@ -175,17 +196,17 @@ const fazerLogin = async () => {
   inset: 0;
   z-index: 999;
   display: flex;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  min-height: 100vh;
   overflow-y: auto;
   background-color: #050d21;
   font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
-
 
 .lado-imagem {
   position: relative;
-  width: 36vw;
+  width: 50vw;
   min-height: 100vh;
   display: flex;
   align-items: center;
@@ -236,7 +257,6 @@ const fazerLogin = async () => {
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
 }
 
-
 .lado-login {
   width: 64vw;
   min-height: 100vh;
@@ -250,8 +270,8 @@ const fazerLogin = async () => {
 .card-login {
   background-color: #151d30;
   width: 100%;
-  max-width: 620px;
-  padding: 72px 64px;
+  max-width: 500px;
+  padding: 40px 64px;
   border-radius: 20px;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
 }
@@ -262,7 +282,7 @@ const fazerLogin = async () => {
 
 .titulo h1 {
   color: #ffffff;
-  font-size: 52px;
+  font-size: 32px;
   font-weight: 700;
   margin-bottom: 10px;
   line-height: 1.2;
@@ -270,17 +290,15 @@ const fazerLogin = async () => {
 
 .titulo p {
   color: #cbd5e1;
-  font-size: 23px;
+  font-size: 18px;
 }
-
 
 .campo {
   display: flex;
   align-items: center;
   background-color: #3b4254;
   border-radius: 10px;
-  padding: 0 22px;
-  height: 66px;
+  padding: 12px;
   margin-bottom: 28px;
   border: 1px solid transparent;
   transition: border-color 0.2s ease;
@@ -303,7 +321,7 @@ const fazerLogin = async () => {
   border: none;
   outline: none;
   color: #ffffff;
-  font-size: 24px !important;
+  font-size: 0.92rem !important;
   font-family: 'Inter', sans-serif !important;
   width: 100%;
 }
@@ -318,19 +336,19 @@ const fazerLogin = async () => {
 .campo input:-webkit-autofill:active {
   -webkit-text-fill-color: #ffffff !important;
   -webkit-box-shadow: 0 0 0px 1000px #3b4254 inset !important;
-  font-size: 24px !important;
+  font-size: 0.92rem !important;
   font-family: 'Inter', sans-serif !important;
   transition: background-color 5000s ease-in-out 0s;
 }
 
-
 .botao-entrar {
   width: 100%;
-  height: 66px;
+  padding: 16px 0;
+  margin-bottom: 6px;
   margin-top: 22px;
   background-color: #d4b038;
   color: #0f172a;
-  font-size: 40px;
+  font-size: 18px;
   font-weight: 600;
   border: none;
   border-radius: 10px;
@@ -351,9 +369,6 @@ const fazerLogin = async () => {
   cursor: not-allowed;
 }
 
-/* =========================================
-   MENSAGENS DE ERRO / SUCESSO
-========================================= */
 .mensagem {
   margin-top: 20px;
   text-align: center;
@@ -369,9 +384,6 @@ const fazerLogin = async () => {
   color: #4ade80;
 }
 
-/* =========================================
-   RESPONSIVIDADE (TABLET E CELULAR)
-========================================= */
 @media (max-width: 900px) {
   .pagina {
     flex-direction: column;

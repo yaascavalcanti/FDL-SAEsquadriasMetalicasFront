@@ -1,42 +1,5 @@
 <template>
   <div class="app-container">
-    <aside class="sidebar">
-      <div class="logo-container">
-        <img src="@/assets/logoSA.png" alt="SA Esquadrias" class="logo-img" />
-      </div>
-
-      <nav class="sidebar-nav">
-        <button type="button" class="nav-item active" title="Início">
-          <Home :size="20" />
-        </button>
-
-        <button type="button" class="nav-item" title="Agenda">
-          <Calendar :size="20" />
-        </button>
-
-        <button
-          type="button"
-          class="nav-item"
-          title="Cadastrar Produto"
-          @click="irPara('/cadastro-produtos')"
-        >
-          <Wrench :size="20" />
-        </button>
-
-        <button type="button" class="nav-item" title="Ordens / Checklists">
-          <ClipboardList :size="20" />
-        </button>
-
-        <button type="button" class="nav-item" title="Clientes e Equipes">
-          <Users :size="20" />
-        </button>
-
-        <button type="button" class="nav-item" title="Relatórios">
-          <FileText :size="20" />
-        </button>
-      </nav>
-    </aside>
-
     <main class="main-content">
       <h1 class="page-title">Cadastro de Obras</h1>
 
@@ -124,7 +87,11 @@
                       {{ cli.nome }}
                     </option>
                   </select>
-                  <button type="button" class="btn-outline-blue" @click="abrirModal('cliente')">
+                  <button
+                    type="button"
+                    class="btn-outline-blue"
+                    @click="irParaCadastro('cliente')"
+                  >
                     + Cliente
                   </button>
                 </div>
@@ -139,7 +106,11 @@
                       {{ vend.nome }}
                     </option>
                   </select>
-                  <button type="button" class="btn-outline-blue" @click="abrirModal('vendedor')">
+                  <button
+                    type="button"
+                    class="btn-outline-blue"
+                    @click="irParaCadastro('vendedor')"
+                  >
                     + Vendedor
                   </button>
                 </div>
@@ -154,7 +125,11 @@
                       {{ eq.nome }}
                     </option>
                   </select>
-                  <button type="button" class="btn-outline-blue" @click="abrirModal('equipe')">
+                  <button
+                    type="button"
+                    class="btn-outline-blue"
+                    @click="irParaCadastro('equipe_externa')"
+                  >
                     + Equipe
                   </button>
                 </div>
@@ -321,34 +296,13 @@
         </div>
       </form>
     </main>
-
-    <ModalCadastroCliente
-      :is-open="modalClienteAberto"
-      @close="modalClienteAberto = false"
-      @saved="aoSalvarCliente"
-    />
-
-    <ModalCadastroVendedor
-      :is-open="modalVendedorAberto"
-      @close="modalVendedorAberto = false"
-      @saved="aoSalvarVendedor"
-    />
-
-    <ModalCadastroEquipe
-      :is-open="modalEquipeAberto"
-      @close="modalEquipeAberto = false"
-      @saved="aoSalvarEquipe"
-    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { reactive, ref, computed, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { Home, Calendar, Wrench, ClipboardList, Users, FileText, Search } from 'lucide-vue-next'
-import ModalCadastroCliente from '@/components/ModalCadastroCliente.vue'
-import ModalCadastroVendedor from '@/components/ModalCadastroVendedor.vue'
-import ModalCadastroEquipe from '@/components/ModalCadastroEquipe.vue'
+import { Calendar, Search } from 'lucide-vue-next'
 
 const API_URL = 'http://localhost:5006/api'
 const STORAGE_PRODUTOS_KEY = 'sa_esquadrias_catalogo_produtos'
@@ -435,9 +389,6 @@ const catalogoProdutos = ref<ProdutoCatalogo[]>([...produtosIniciais])
 
 const buscandoCep = ref(false)
 const salvando = ref(false)
-const modalClienteAberto = ref(false)
-const modalVendedorAberto = ref(false)
-const modalEquipeAberto = ref(false)
 
 const clientes = ref<SelectOption[]>([])
 const vendedores = ref<SelectOption[]>([])
@@ -465,6 +416,13 @@ const produtosAtivos = computed(() => produtos.value.filter((item) => item.ativo
 
 const irPara = (rota: string) => {
   router.push(rota)
+}
+
+const irParaCadastro = (tipo: 'cliente' | 'vendedor' | 'equipe_externa') => {
+  router.push({
+    path: '/cadastro-geral',
+    query: { tipo },
+  })
 }
 
 watch(
@@ -561,23 +519,36 @@ const cadastrarObra = async () => {
     return
   }
 
+  const equipeSelecionada = equipes.value.find((eq) => String(eq.id) === String(form.equipeId))
+  const nomeEquipe = equipeSelecionada?.nome ?? ''
+
+  if (!nomeEquipe) {
+    alert('Selecione uma equipe válida.')
+    return
+  }
+
   salvando.value = true
 
   const payload = {
     cep: form.cep.replace(/\D/g, ''),
     rua: form.rua,
     numero: form.numero,
-    complemento: form.complemento,
+    complemento: form.complemento || null,
     bairro: form.bairro,
     cidade: form.cidade,
     estado: form.estado,
-    clienteId: form.clienteId,
-    vendedorId: form.vendedorId,
-    equipeId: form.equipeId,
+    clienteId: Number(form.clienteId),
+    vendedorId: Number(form.vendedorId),
+    equipe: nomeEquipe,
     prazo: form.prazo,
     status: form.status,
-    observacoes: form.observacoes,
-    produtos: produtosAtivos.value.map(({ editando, ...resto }) => resto),
+    observacoes: form.observacoes || null,
+    produtosUtilizados: produtosAtivos.value.map((item) => ({
+      produto: item.nome,
+      quantidade: Number(item.quantidade),
+      medidas: item.medidas?.trim() || '-',
+      observacoes: item.observacoes?.trim() || null,
+    })),
   }
 
   try {
@@ -594,40 +565,14 @@ const cadastrarObra = async () => {
       throw new Error(erroTexto || `Erro HTTP: ${response.status}`)
     }
 
-    const data = await response.json()
     alert('Obra cadastrada com sucesso!')
-    console.log('Resposta do servidor:', data)
+    router.push('/obras')
   } catch (error: any) {
     console.error('Erro ao cadastrar obra:', error)
     alert(error.message || 'Erro ao conectar com a API em localhost:5006.')
   } finally {
     salvando.value = false
   }
-}
-
-const abrirModal = (tipo: string) => {
-  if (tipo === 'cliente') {
-    modalClienteAberto.value = true
-  } else if (tipo === 'vendedor') {
-    modalVendedorAberto.value = true
-  } else if (tipo === 'equipe') {
-    modalEquipeAberto.value = true
-  }
-}
-
-const aoSalvarCliente = (novoCliente: SelectOption) => {
-  clientes.value.push(novoCliente)
-  form.clienteId = novoCliente.id
-}
-
-const aoSalvarVendedor = (novoVendedor: SelectOption) => {
-  vendedores.value.push(novoVendedor)
-  form.vendedorId = novoVendedor.id
-}
-
-const aoSalvarEquipe = (novaEquipe: SelectOption) => {
-  equipes.value.push(novaEquipe)
-  form.equipeId = novaEquipe.id
 }
 
 const adicionarProduto = () => {
@@ -678,22 +623,7 @@ const desativarProduto = (id: number) => {
 }
 
 const cancelar = () => {
-  if (confirm('Deseja limpar o formulário?')) {
-    form.cep = ''
-    form.rua = ''
-    form.numero = ''
-    form.complemento = ''
-    form.bairro = ''
-    form.cidade = ''
-    form.estado = ''
-    form.clienteId = ''
-    form.vendedorId = ''
-    form.equipeId = ''
-    form.prazo = ''
-    form.status = 'Andamento'
-    form.observacoes = ''
-    produtos.value = []
-  }
+  router.push('/obras')
 }
 </script>
 
@@ -714,55 +644,6 @@ const cancelar = () => {
   height: 100vh;
   overflow: hidden;
   background-color: #f8f9fa;
-}
-
-.sidebar {
-  width: 84px;
-  background-color: #071126;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-top: 24px;
-  flex-shrink: 0;
-}
-
-.logo-container {
-  margin-bottom: 36px;
-  display: flex;
-  justify-content: center;
-}
-
-.logo-img {
-  width: 46px;
-  height: auto;
-  object-fit: contain;
-}
-
-.sidebar-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  width: 100%;
-  align-items: center;
-}
-
-.nav-item {
-  background: transparent;
-  border: none;
-  color: #cbd5e1;
-  cursor: pointer;
-  padding: 10px;
-  border-radius: 8px;
-  transition: all 0.2s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.nav-item:hover,
-.nav-item.active {
-  color: #ffffff;
-  background-color: rgba(255, 255, 255, 0.08);
 }
 
 .main-content {

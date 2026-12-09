@@ -1,9 +1,9 @@
 <template>
   <div class="app-container">
-    <AppSidebar />
-
     <main class="main-content">
-      <h1 class="page-title">Obras</h1>
+      <h1 class="page-title">
+        {{ isEquipeExterna ? 'Minhas Obras' : 'Obras' }}
+      </h1>
 
       <div class="toolbar">
         <div class="search-box">
@@ -55,7 +55,11 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="obra in obrasFiltradas" :key="obra.id">
+              <tr v-if="carregando">
+                <td colspan="7" class="empty-row">Carregando obras...</td>
+              </tr>
+
+              <tr v-else v-for="obra in obrasFiltradas" :key="obra.id">
                 <td class="col-projeto">{{ obra.numeroProjeto }}</td>
                 <td>{{ obra.cliente }}</td>
                 <td>{{ obra.endereco }}</td>
@@ -71,7 +75,7 @@
                     v-if="obra.status !== 'Finalizado'"
                     type="button"
                     class="btn-eye"
-                    title="Visualizar detalhes da obra"
+                    :title="isEquipeExterna ? 'Abrir registro de campo' : 'Visualizar detalhes da obra'"
                     @click="visualizarObra(obra)"
                   >
                     <Eye :size="18" />
@@ -79,15 +83,22 @@
                 </td>
               </tr>
 
-              <tr v-if="obrasFiltradas.length === 0">
-                <td colspan="7" class="empty-row">Nenhuma obra encontrada.</td>
+              <tr v-if="!carregando && obrasFiltradas.length === 0">
+                <td colspan="7" class="empty-row">
+                  {{
+                    isEquipeExterna
+                      ? 'Nenhuma obra vinculada à sua equipe.'
+                      : 'Nenhuma obra encontrada.'
+                  }}
+                </td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      <div class="page-footer">
+      <!-- Apenas ADM e VENDEDOR veem o botão de cadastrar obras -->
+      <div v-if="podeGerenciarObras" class="page-footer">
         <button type="button" class="btn-cadastro-obras" @click="irPara('/cadastro-obras')">
           Cadastro de Obras
         </button>
@@ -97,26 +108,28 @@
 </template>
 
 <script setup lang="ts">
-import AppSidebar from '@/components/AppSidebar.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import {
-  Home,
-  Calendar,
-  Wrench,
-  ClipboardList,
-  Users,
-  FileText,
-  Search,
-  Filter,
-  Eye,
-} from 'lucide-vue-next'
+import { Search, Filter, Eye } from 'lucide-vue-next'
 
 const API_URL = 'http://localhost:5006/api'
 const STORAGE_INATIVAS_KEY = 'sa_esquadrias_obras_inativas'
 const STORAGE_OBRAS_EDITADAS_KEY = 'sa_esquadrias_obras_editadas'
 
 const router = useRouter()
+
+// Dados do usuário logado
+const userRole = (localStorage.getItem('userRole') || '').toUpperCase()
+const usuarioLogado = (() => {
+  try {
+    return JSON.parse(localStorage.getItem('usuario') || '{}')
+  } catch {
+    return {}
+  }
+})()
+
+const isEquipeExterna = computed(() => userRole === 'EQUIPE_EXTERNA')
+const podeGerenciarObras = computed(() => ['ADM', 'VENDEDOR'].includes(userRole))
 
 interface ObraListagem {
   id: number | string
@@ -126,68 +139,16 @@ interface ObraListagem {
   vendedor: string
   status: string
   prazo: string
+  equipeId?: number | string | null
+  equipeNome?: string
 }
 
 const termoBusca = ref('')
 const statusFiltro = ref('')
 const mostrarFiltroStatus = ref(false)
+const carregando = ref(false)
 
-const obras = ref<ObraListagem[]>([
-  {
-    id: 15,
-    numeroProjeto: '#0015',
-    cliente: 'Residencial Aurora',
-    endereco: 'Rua das Flores, 365',
-    vendedor: 'Geovanna',
-    status: 'Aguardando liberação',
-    prazo: '15 dias',
-  },
-  {
-    id: 18,
-    numeroProjeto: '#0018',
-    cliente: 'Edificio Central',
-    endereco: 'Av.Principal, 456',
-    vendedor: 'Ana Carolina',
-    status: 'Com pendência',
-    prazo: '20 dias',
-  },
-  {
-    id: 20,
-    numeroProjeto: '#0020',
-    cliente: 'Cond. Por do sol',
-    endereco: 'Rua do Sol, 120',
-    vendedor: 'Ana Carolina',
-    status: 'Em produção',
-    prazo: '25 dias',
-  },
-  {
-    id: 30,
-    numeroProjeto: '#0030',
-    cliente: 'Residencial Jardim',
-    endereco: 'Rua Babuino, 222',
-    vendedor: 'Geovanna',
-    status: 'Em instalação',
-    prazo: '30 dias',
-  },
-  {
-    id: 33,
-    numeroProjeto: '#0033',
-    cliente: 'Torre de Bela Vista',
-    endereco: 'Av. das Palmeiras, 13',
-    vendedor: 'Yasmin',
-    status: 'Finalizado',
-    prazo: '-',
-  },
-  {
-    id: 22,
-    numeroProjeto: '#0022',
-    cliente: 'Residencial Aurora',
-    endereco: 'Rua Antônio, 2213',
-    vendedor: 'Yasmin',
-    status: 'Finalizado',
-    prazo: '-',
-  },
-])
+const obras = ref<ObraListagem[]>([])
 
 const irPara = (rota: string) => {
   router.push(rota)
@@ -202,12 +163,32 @@ const obterIdsInativos = (): string[] => {
   }
 }
 
+const pertenceAEquipeLogada = (obra: ObraListagem): boolean => {
+  const idUsuario = usuarioLogado?.id
+  const nomeUsuario = (usuarioLogado?.nome || '').toString().trim().toLowerCase()
+
+  const batePorId =
+    idUsuario != null &&
+    obra.equipeId != null &&
+    String(obra.equipeId) === String(idUsuario)
+
+  const batePorNome =
+    nomeUsuario !== '' &&
+    (obra.equipeNome || '').toString().trim().toLowerCase() === nomeUsuario
+
+  return batePorId || batePorNome
+}
+
 const obrasFiltradas = computed(() => {
   const termo = termoBusca.value.trim().toLowerCase()
   const inativos = obterIdsInativos()
 
   return obras.value.filter((obra) => {
     const estaAtiva = !inativos.includes(String(obra.id))
+
+    // ADM e VENDEDOR veem tudo; EQUIPE_EXTERNA vê apenas as obras da sua equipe
+    const batePermissao = !isEquipeExterna.value || pertenceAEquipeLogada(obra)
+
     const bateStatus = !statusFiltro.value || obra.status === statusFiltro.value
     const bateBusca =
       !termo ||
@@ -216,7 +197,7 @@ const obrasFiltradas = computed(() => {
       obra.endereco.toLowerCase().includes(termo) ||
       obra.vendedor.toLowerCase().includes(termo)
 
-    return estaAtiva && bateStatus && bateBusca
+    return estaAtiva && batePermissao && bateStatus && bateBusca
   })
 })
 
@@ -237,33 +218,50 @@ const classeStatus = (status: string) => {
 }
 
 const visualizarObra = (obra: ObraListagem) => {
-  router.push(`/obras/${obra.id}`)
+  if (isEquipeExterna.value) {
+    router.push(`/registro-campo/${obra.id}`)
+    return
+  }
+  router.push(`/detalhe-obra/${obra.id}`)
 }
 
 onMounted(async () => {
+  carregando.value = true
   try {
     const response = await fetch(`${API_URL}/Obras`)
     if (response.ok) {
       const dados = await response.json()
-      if (Array.isArray(dados) && dados.length > 0) {
+      if (Array.isArray(dados)) {
         obras.value = dados
           .filter((item: any) => item.ativo !== false)
-          .map((item: any, idx: number) => ({
-            id: item.id ?? idx + 1,
-            numeroProjeto: item.numeroProjeto ?? `#${String(item.id ?? idx + 1).padStart(4, '0')}`,
-            cliente: item.cliente?.nome ?? item.clienteNome ?? 'Cliente não informado',
-            endereco: item.rua ? `${item.rua}, ${item.numero ?? ''}` : (item.endereco ?? '-'),
-            vendedor: item.vendedor?.nome ?? item.vendedorNome ?? '-',
-            status: item.status ?? 'Andamento',
-            prazo: item.prazo ?? '-',
-          }))
+          .map((item: any, idx: number) => {
+            const idReal = item.id ?? item.obraId ?? item.codigo ?? idx + 1
+            return {
+              id: idReal,
+              numeroProjeto: item.numeroProjeto ?? `#${String(idReal).padStart(4, '0')}`,
+              cliente: item.cliente?.nome ?? item.clienteNome ?? 'Cliente não informado',
+              endereco: item.rua ? `${item.rua}, ${item.numero ?? ''}` : (item.endereco ?? '-'),
+              vendedor: item.vendedor?.nome ?? item.vendedorNome ?? '-',
+              status: item.status ?? 'Andamento',
+              prazo: item.prazo ?? '-',
+              equipeId: item.equipeId ?? item.equipe?.id ?? item.usuarioEquipeId ?? null,
+              equipeNome:
+                item.equipe?.nome ??
+                item.equipeNome ??
+                item.equipeResponsavel ??
+                item.equipe ??
+                '',
+            }
+          })
       }
     }
   } catch (error) {
-    console.warn('API de obras indisponível no momento; exibindo dados locais.', error)
+    console.error('Erro ao buscar obras da API:', error)
+    obras.value = []
+  } finally {
+    carregando.value = false
   }
 
-  // Sincroniza edições feitas na tela de edição
   try {
     const editadasRaw = localStorage.getItem(STORAGE_OBRAS_EDITADAS_KEY)
     if (editadasRaw) {
@@ -278,6 +276,8 @@ onMounted(async () => {
           vendedor: ed.vendedor ?? item.vendedor,
           status: ed.status ?? item.status,
           prazo: ed.prazo ?? item.prazo,
+          equipeId: ed.equipeId ?? item.equipeId,
+          equipeNome: ed.equipeNome ?? ed.equipe ?? item.equipeNome,
         }
       })
     }
@@ -304,56 +304,6 @@ onMounted(async () => {
   height: 100vh;
   overflow: hidden;
   background-color: #f8f9fa;
-}
-
-.sidebar {
-  width: 84px;
-  background-color: #071126;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-top: 24px;
-  flex-shrink: 0;
-  z-index: 30;
-}
-
-.logo-container {
-  margin-bottom: 36px;
-  display: flex;
-  justify-content: center;
-}
-
-.logo-img {
-  width: 46px;
-  height: auto;
-  object-fit: contain;
-}
-
-.sidebar-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  width: 100%;
-  align-items: center;
-}
-
-.nav-item {
-  background: transparent;
-  border: none;
-  color: #cbd5e1;
-  cursor: pointer;
-  padding: 10px;
-  border-radius: 8px;
-  transition: all 0.2s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.nav-item:hover,
-.nav-item.active {
-  color: #ffffff;
-  background-color: rgba(255, 255, 255, 0.08);
 }
 
 .main-content {
@@ -613,30 +563,6 @@ onMounted(async () => {
     height: 100dvh;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-  }
-
-  .sidebar {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    width: 100%;
-    height: 60px;
-    flex-direction: row;
-    justify-content: space-around;
-    padding: 0 12px;
-    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.15);
-    z-index: 40;
-  }
-
-  .logo-container {
-    display: none;
-  }
-
-  .sidebar-nav {
-    flex-direction: row;
-    justify-content: space-around;
-    gap: 4px;
   }
 
   .main-content {

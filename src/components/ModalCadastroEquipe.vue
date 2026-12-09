@@ -19,6 +19,7 @@
             v-model="form.responsavel"
             type="text"
             placeholder="Ex. Geovanna Guerra"
+            
             required
           />
         </div>
