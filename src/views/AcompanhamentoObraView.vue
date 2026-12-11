@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 const obra = {
   nome: 'Residencial Jardim das Flores',
   progresso: 45
@@ -15,7 +15,6 @@ const etapas = [
     status: 'Concluído',
     tipo: 'concluido'
   },
-  
   {
     nome: 'Preparação dos produtos',
     status: 'em andamento',
@@ -134,7 +133,9 @@ function voltar() {
 </template>
 
 <style scoped>
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
