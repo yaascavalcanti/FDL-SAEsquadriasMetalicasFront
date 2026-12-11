@@ -9,9 +9,7 @@ import RelatoriosView from '@/views/RelatoriosView.vue'
 import RegistroCampoView from '@/views/RegistroCampoView.vue'
 import PendenciasView from '@/views/PendenciasView.vue'
 import CadastroGeralView from '@/views/CadastroGeralView.vue'
-
 import AcompanhamentoObraView from '@/views/AcompanhamentoObraView.vue'
-
 
 export type PerfilUsuario = 'ADM' | 'VENDEDOR' | 'CLIENTE' | 'EQUIPE_EXTERNA'
 
@@ -102,15 +100,14 @@ const router = createRouter({
       meta: { roles: ['ADM', 'VENDEDOR'] },
     },
     {
-
       path: '/acompanhamento-obra',
       name: 'acompanhamento-obra',
       component: AcompanhamentoObraView,
       meta: { roles: ['CLIENTE'] },
-
+    },
+    {
       path: '/:pathMatch(.*)*',
       redirect: '/',
-
     },
   ],
 })
@@ -120,8 +117,6 @@ router.beforeEach((to, _from, next) => {
   const userRole = (localStorage.getItem('userRole') || '').trim().toUpperCase() as PerfilUsuario | ''
 
   if (to.meta.public) {
-
-
     if (token && userRole && HOME_POR_PERFIL[userRole]) {
       return next(HOME_POR_PERFIL[userRole])
     }
