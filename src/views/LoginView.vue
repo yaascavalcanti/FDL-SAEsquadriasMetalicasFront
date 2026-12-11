@@ -120,7 +120,7 @@ const fazerLogin = async () => {
   carregando.value = true
 
   try {
-    const resposta = await fetch('http://localhost:5006/auth/login', {
+    const resposta = await fetch('https://apimadeira-b7aqhyaxcte8hbfw.spaincentral-01.azurewebsites.net/auth/login', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
