@@ -6,8 +6,7 @@
     </div>
 
     <nav class="sidebar-nav">
-<<<<<<< HEAD
-      <!-- Aparece apenas para CLIENTE -->
+
       <button
         v-if="isCliente"
         type="button"
@@ -20,8 +19,6 @@
         <span class="nav-label">Acompanhamento</span>
       </button>
 
-=======
->>>>>>> 8ccdc6438beb6b810facee2019772d24fd4f1d4e
       <button
         v-if="isGestao"
         type="button"
@@ -57,8 +54,7 @@
         <span class="nav-label">Obras</span>
       </button>
 
-<<<<<<< HEAD
-=======
+
       <button
         type="button"
         class="nav-item"
@@ -70,7 +66,7 @@
         <span class="nav-label">Acompanhamento</span>
       </button>
 
->>>>>>> 8ccdc6438beb6b810facee2019772d24fd4f1d4e
+
       <button
         v-if="isGestao"
         type="button"
@@ -136,9 +132,6 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-<<<<<<< HEAD
-import { Home, Calendar, Wrench, ClipboardList, Users, UserPlus, FileText, Eye, LogOut } from 'lucide-vue-next'
-=======
 import {
   Home,
   Calendar,
@@ -148,9 +141,9 @@ import {
   Users,
   UserPlus,
   FileText,
+  Eye,
   LogOut
 } from 'lucide-vue-next'
->>>>>>> 8ccdc6438beb6b810facee2019772d24fd4f1d4e
 
 const route = useRoute()
 const router = useRouter()
@@ -165,6 +158,7 @@ watch(
 )
 
 const isGestao = computed(() => ['ADM', 'VENDEDOR'].includes(userRole.value))
+const isCliente = computed(() => userRole.value === 'CLIENTE')
 
 const isRotaInicio = computed(() => route.path.startsWith('/inicio'))
 
